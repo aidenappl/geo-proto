@@ -76,8 +76,9 @@ var secretFields = map[protoreflect.Name]bool{"token": true, "api_key_secret": t
 // shownOnce are the secrets a response may carry, each only on the response
 // that creates it: nothing else may answer with a field of these names.
 var shownOnce = map[protoreflect.Name][]protoreflect.FullName{
-	"key":    {"geo.v1.CreateKeyResponse"},
-	"secret": {"geo.v1.CreatePersonalTokenResponse"},
+	"key":            {"geo.v1.CreateKeyResponse"},
+	"secret":         {"geo.v1.CreatePersonalTokenResponse"},
+	"frontend_token": {"geo.v1.MintFrontendTokenResponse"},
 }
 
 func TestShownOnceSecretsExist(t *testing.T) {

@@ -6,7 +6,8 @@ import "geo/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
 // KeysService administers an app's API keys. Admin only (see OrgsService);
-// minting a key needs a recent sign-in.
+// minting a key needs a recent sign-in. The exception is MintFrontendToken,
+// which only an app's backend calls, with its `geo_sk_` key.
 //
 // Two key types, with separately customisable limits:
 //   - backend, `geo_sk_…`: a secret, sent only as `Authorization: Bearer
@@ -15,6 +16,9 @@ import "google/protobuf/timestamp.proto";
 //   - frontend, `geo_pk_…`: publishable, sent as `X-Geo-Key: geo_pk_…`.
 //     Forward, Autocomplete and IpService.LookupMe only, from its listed
 //     origins or mobile app ids, limited per key and per visitor IP.
+//   - frontend token, `geo_ft_…`: a 15-minute stand-in for a `geo_pk_` key,
+//     minted per signed-in user by the app's backend (MintFrontendToken) and
+//     sent the same way, as `X-Geo-Key: geo_ft_…`.
 //
 // An app holds at most two active keys per type, so a key is rotated by
 // creating its successor, deploying it, then revoking the old one.
@@ -29,6 +33,16 @@ service KeysService {
   rpc UpdateKey(UpdateKeyRequest) returns (UpdateKeyResponse);
   // RevokeKey revokes a key at once.
   rpc RevokeKey(RevokeKeyRequest) returns (RevokeKeyResponse);
+  // MintFrontendToken mints a short-lived `geo_ft_` frontend token for one
+  // signed-in user of the app. Called by the app's backend with its secret
+  // key (`Authorization: Bearer geo_sk_…`), never by admins or browsers.
+  //
+  // The browser sends the token in `X-Geo-Key`, exactly like a `geo_pk_`
+  // key, and it gets the app's frontend key limits
+  // (AppSettings.frontend_key_defaults): the same endpoints, rates and caps,
+  // narrowed by the request. Its usage counts against the key that minted it.
+  // Tokens can't be listed or revoked; they expire.
+  rpc MintFrontendToken(MintFrontendTokenRequest) returns (MintFrontendTokenResponse);
 }
 
 // KeyType is which kind of key, by where it may be used.
@@ -179,4 +193,25 @@ message RevokeKeyRequest {
 
 message RevokeKeyResponse {
   ApiKey api_key = 1;
+}
+
+message MintFrontendTokenRequest {
+  // An opaque id for the user the token is for, so per-user usage and
+  // limits work. Hash it first (e.g. HMAC-SHA256 of your user id): Geo
+  // stores it as given and it must not identify the person.
+  string subject = 1;
+  // Lifetime in seconds: at most 900 (15 minutes); 0 means 900.
+  int32 ttl_seconds = 2;
+  // Bind the token to one browser origin, e.g. "https://www.trailblaze.app".
+  // Unset means the app's frontend origins.
+  optional string origin = 3;
+  // Narrow the endpoints the token may call. Unset means the app's frontend
+  // endpoints; it can never widen them.
+  Endpoints allowed_endpoints = 4;
+}
+
+message MintFrontendTokenResponse {
+  // The token (`geo_ft_…`), for `X-Geo-Key`. Only this response carries it.
+  string frontend_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
 }

@@ -539,7 +539,9 @@ export const StreamBatchResponseSchema: GenMessage<StreamBatchResponse> = /*@__P
  *   - backends: `Authorization: Bearer geo_sk_…` (a secret key; refused when
  *     the request carries a browser `Origin`). Every RPC.
  *   - browsers and apps: `X-Geo-Key: geo_pk_…` (a publishable key, limited to
- *     its origins or mobile app ids). Forward and Autocomplete only.
+ *     its origins or mobile app ids), or a short-lived `geo_ft_…` frontend
+ *     token in the same header (KeysService.MintFrontendToken). Forward and
+ *     Autocomplete only.
  *
  * The app's country filter always applies: `countries` in a request can only
  * narrow it. Every result carries `data_version`, `source` and `attribution`.

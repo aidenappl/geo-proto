@@ -4,9 +4,9 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Endpoint, ServedFrom, TimeRange } from "./common_pb.js";
+import type { Endpoint, ServedFrom, Source, TimeRange } from "./common_pb.js";
 import { file_geo_v1_common } from "./common_pb.js";
-import type { Cap } from "./keys_pb.js";
+import type { Cap, KeyType } from "./keys_pb.js";
 import { file_geo_v1_keys } from "./keys_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file geo/v1/usage.proto.
  */
 export const file_geo_v1_usage: GenFile = /*@__PURE__*/
-  fileDesc("ChJnZW8vdjEvdXNhZ2UucHJvdG8SBmdlby52MSLVAQoIVXNhZ2VSb3cSKgoGYnVja2V0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZhcHBfaWQYAiABKAkSDgoGa2V5X2lkGAMgASgJEiIKCGVuZHBvaW50GAQgASgOMhAuZ2VvLnYxLkVuZHBvaW50EicKC3NlcnZlZF9mcm9tGAUgASgOMhIuZ2VvLnYxLlNlcnZlZEZyb20SDwoHbG9va3VwcxgGIAEoAxIPCgdyZWZ1c2VkGAcgASgDEg4KBm1pc3NlcxgIIAEoAyKvAQoPR2V0VXNhZ2VSZXF1ZXN0EgsKA29yZxgBIAEoCRILCgNhcHAYAiABKAkSDgoGa2V5X2lkGAMgASgJEiAKBXJhbmdlGAQgASgLMhEuZ2VvLnYxLlRpbWVSYW5nZRIoCgtncmFudWxhcml0eRgFIAEoDjITLmdlby52MS5HcmFudWxhcml0eRImCghncm91cF9ieRgGIAMoDjIULmdlby52MS5Vc2FnZUdyb3VwQnkiMgoQR2V0VXNhZ2VSZXNwb25zZRIeCgRyb3dzGAEgAygLMhAuZ2VvLnYxLlVzYWdlUm93ImIKCUNhcFN0YXR1cxIYCgNjYXAYASABKAsyCy5nZW8udjEuQ2FwEgwKBHVzZWQYAiABKAMSLQoJcmVzZXRzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIhCg9HZXRRdW90YVJlcXVlc3QSDgoGa2V5X2lkGAEgASgJIlgKEEdldFF1b3RhUmVzcG9uc2USIAoFZGFpbHkYASABKAsyES5nZW8udjEuQ2FwU3RhdHVzEiIKB21vbnRobHkYAiABKAsyES5nZW8udjEuQ2FwU3RhdHVzKoQBCgtHcmFudWxhcml0eRIbChdHUkFOVUxBUklUWV9VTlNQRUNJRklFRBAAEhQKEEdSQU5VTEFSSVRZX0hPVVIQARITCg9HUkFOVUxBUklUWV9EQVkQAhIVChFHUkFOVUxBUklUWV9NT05USBADEhYKEkdSQU5VTEFSSVRZX01JTlVURRAEKpsBCgxVc2FnZUdyb3VwQnkSHgoaVVNBR0VfR1JPVVBfQllfVU5TUEVDSUZJRUQQABIWChJVU0FHRV9HUk9VUF9CWV9BUFAQARIWChJVU0FHRV9HUk9VUF9CWV9LRVkQAhIbChdVU0FHRV9HUk9VUF9CWV9FTkRQT0lOVBADEh4KGlVTQUdFX0dST1VQX0JZX1NFUlZFRF9GUk9NEAQyjAEKDFVzYWdlU2VydmljZRI9CghHZXRVc2FnZRIXLmdlby52MS5HZXRVc2FnZVJlcXVlc3QaGC5nZW8udjEuR2V0VXNhZ2VSZXNwb25zZRI9CghHZXRRdW90YRIXLmdlby52MS5HZXRRdW90YVJlcXVlc3QaGC5nZW8udjEuR2V0UXVvdGFSZXNwb25zZUKFAQoKY29tLmdlby52MUIKVXNhZ2VQcm90b1ABWjJnaXRodWIuY29tL2FpZGVuYXBwbC9nZW8tcHJvdG8vZ2VuL2dvL2dlby92MTtnZW92MaICA0dYWKoCBkdlby5WMcoCBkdlb1xWMeICEkdlb1xWMVxHUEJNZXRhZGF0YeoCB0dlbzo6VjFiBnByb3RvMw", [file_geo_v1_common, file_geo_v1_keys, file_google_protobuf_timestamp]);
+  fileDesc("ChJnZW8vdjEvdXNhZ2UucHJvdG8SBmdlby52MSLkAgoIVXNhZ2VSb3cSKgoGYnVja2V0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZhcHBfaWQYAiABKAkSDgoGa2V5X2lkGAMgASgJEiIKCGVuZHBvaW50GAQgASgOMhAuZ2VvLnYxLkVuZHBvaW50EicKC3NlcnZlZF9mcm9tGAUgASgOMhIuZ2VvLnYxLlNlcnZlZEZyb20SDwoHbG9va3VwcxgGIAEoAxIPCgdyZWZ1c2VkGAcgASgDEg4KBm1pc3NlcxgIIAEoAxIOCgZvcmlnaW4YCSABKAkSHgoGZW5naW5lGAogASgOMg4uZ2VvLnYxLlNvdXJjZRIhCghrZXlfdHlwZRgLIAEoDjIPLmdlby52MS5LZXlUeXBlEg8KB25ldHdvcmsYDCABKAkSEAoIc2Vzc2lvbnMYDSABKAMSFwoPbGF0ZW5jeV9idWNrZXRzGA4gAygDIq8BCg9HZXRVc2FnZVJlcXVlc3QSCwoDb3JnGAEgASgJEgsKA2FwcBgCIAEoCRIOCgZrZXlfaWQYAyABKAkSIAoFcmFuZ2UYBCABKAsyES5nZW8udjEuVGltZVJhbmdlEigKC2dyYW51bGFyaXR5GAUgASgOMhMuZ2VvLnYxLkdyYW51bGFyaXR5EiYKCGdyb3VwX2J5GAYgAygOMhQuZ2VvLnYxLlVzYWdlR3JvdXBCeSJUChBHZXRVc2FnZVJlc3BvbnNlEh4KBHJvd3MYASADKAsyEC5nZW8udjEuVXNhZ2VSb3cSIAoYbGF0ZW5jeV9idWNrZXRfYm91bmRzX21zGAIgAygBImIKCUNhcFN0YXR1cxIYCgNjYXAYASABKAsyCy5nZW8udjEuQ2FwEgwKBHVzZWQYAiABKAMSLQoJcmVzZXRzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIhCg9HZXRRdW90YVJlcXVlc3QSDgoGa2V5X2lkGAEgASgJIlgKEEdldFF1b3RhUmVzcG9uc2USIAoFZGFpbHkYASABKAsyES5nZW8udjEuQ2FwU3RhdHVzEiIKB21vbnRobHkYAiABKAsyES5nZW8udjEuQ2FwU3RhdHVzKoQBCgtHcmFudWxhcml0eRIbChdHUkFOVUxBUklUWV9VTlNQRUNJRklFRBAAEhQKEEdSQU5VTEFSSVRZX0hPVVIQARITCg9HUkFOVUxBUklUWV9EQVkQAhIVChFHUkFOVUxBUklUWV9NT05USBADEhYKEkdSQU5VTEFSSVRZX01JTlVURRAEKooCCgxVc2FnZUdyb3VwQnkSHgoaVVNBR0VfR1JPVVBfQllfVU5TUEVDSUZJRUQQABIWChJVU0FHRV9HUk9VUF9CWV9BUFAQARIWChJVU0FHRV9HUk9VUF9CWV9LRVkQAhIbChdVU0FHRV9HUk9VUF9CWV9FTkRQT0lOVBADEh4KGlVTQUdFX0dST1VQX0JZX1NFUlZFRF9GUk9NEAQSGQoVVVNBR0VfR1JPVVBfQllfT1JJR0lOEAUSGQoVVVNBR0VfR1JPVVBfQllfRU5HSU5FEAYSGwoXVVNBR0VfR1JPVVBfQllfS0VZX1RZUEUQBxIaChZVU0FHRV9HUk9VUF9CWV9ORVRXT1JLEAgyjAEKDFVzYWdlU2VydmljZRI9CghHZXRVc2FnZRIXLmdlby52MS5HZXRVc2FnZVJlcXVlc3QaGC5nZW8udjEuR2V0VXNhZ2VSZXNwb25zZRI9CghHZXRRdW90YRIXLmdlby52MS5HZXRRdW90YVJlcXVlc3QaGC5nZW8udjEuR2V0UXVvdGFSZXNwb25zZUKFAQoKY29tLmdlby52MUIKVXNhZ2VQcm90b1ABWjJnaXRodWIuY29tL2FpZGVuYXBwbC9nZW8tcHJvdG8vZ2VuL2dvL2dlby92MTtnZW92MaICA0dYWKoCBkdlby5WMcoCBkdlb1xWMeICEkdlb1xWMVxHUEJNZXRhZGF0YeoCB0dlbzo6VjFiBnByb3RvMw", [file_geo_v1_common, file_geo_v1_keys, file_google_protobuf_timestamp]);
 
 /**
  * UsageRow is the counts for one bucket and group.
@@ -73,6 +73,48 @@ export type UsageRow = Message<"geo.v1.UsageRow"> & {
    * @generated from field: int64 misses = 8;
    */
   misses: bigint;
+
+  /**
+   * @generated from field: string origin = 9;
+   */
+  origin: string;
+
+  /**
+   * The data that answered, for lookups an engine or override answered.
+   *
+   * @generated from field: geo.v1.Source engine = 10;
+   */
+  engine: Source;
+
+  /**
+   * @generated from field: geo.v1.KeyType key_type = 11;
+   */
+  keyType: KeyType;
+
+  /**
+   * e.g. "203.0.113.0/24".
+   *
+   * @generated from field: string network = 12;
+   */
+  network: string;
+
+  /**
+   * Autocomplete searches, counted by session id: a whole search, not each
+   * keystroke.
+   *
+   * @generated from field: int64 sessions = 13;
+   */
+  sessions: bigint;
+
+  /**
+   * Server-time histogram: latency_buckets[i] counts lookups that took less
+   * than GetUsageResponse.latency_bucket_bounds_ms[i] (and at least the
+   * bound before it); the last entry counts the rest. Counts sum exactly
+   * across rows and buckets, so percentiles can be computed at any rollup.
+   *
+   * @generated from field: repeated int64 latency_buckets = 14;
+   */
+  latencyBuckets: bigint[];
 };
 
 /**
@@ -138,6 +180,15 @@ export type GetUsageResponse = Message<"geo.v1.GetUsageResponse"> & {
    * @generated from field: repeated geo.v1.UsageRow rows = 1;
    */
   rows: UsageRow[];
+
+  /**
+   * Upper bounds, in milliseconds and ascending, of
+   * UsageRow.latency_buckets; there is one more bucket than bounds. Fixed by
+   * geo-api, e.g. [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000].
+   *
+   * @generated from field: repeated double latency_bucket_bounds_ms = 2;
+   */
+  latencyBucketBoundsMs: number[];
 };
 
 /**
@@ -289,6 +340,33 @@ export enum UsageGroupBy {
    * @generated from enum value: USAGE_GROUP_BY_SERVED_FROM = 4;
    */
   SERVED_FROM = 4,
+
+  /**
+   * The browser origin (frontend keys and tokens).
+   *
+   * @generated from enum value: USAGE_GROUP_BY_ORIGIN = 5;
+   */
+  ORIGIN = 5,
+
+  /**
+   * The engine that answered (UsageRow.engine).
+   *
+   * @generated from enum value: USAGE_GROUP_BY_ENGINE = 6;
+   */
+  ENGINE = 6,
+
+  /**
+   * @generated from enum value: USAGE_GROUP_BY_KEY_TYPE = 7;
+   */
+  KEY_TYPE = 7,
+
+  /**
+   * The visitor's network, cut to /24 (IPv4) or /48 (IPv6); frontend keys
+   * and tokens only.
+   *
+   * @generated from enum value: USAGE_GROUP_BY_NETWORK = 8;
+   */
+  NETWORK = 8,
 }
 
 /**

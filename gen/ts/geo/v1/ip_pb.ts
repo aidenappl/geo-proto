@@ -262,7 +262,8 @@ export const IpServiceBatchResponseSchema: GenMessage<IpServiceBatchResponse> = 
  * are approximate: a city, never an address.
  *
  * Authentication: Lookup and Batch need a secret key (`Authorization: Bearer
- * geo_sk_…`); LookupMe also takes a publishable key (`X-Geo-Key: geo_pk_…`),
+ * geo_sk_…`); LookupMe also takes a publishable key or frontend token (`X-Geo-Key:
+ * geo_pk_…` or `geo_ft_…`),
  * and locates the visitor's own address. Geo logs an IP cut to its /24
  * (IPv4) or /48 (IPv6), never whole.
  *

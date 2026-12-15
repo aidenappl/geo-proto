@@ -1122,6 +1122,135 @@ func (x *RevokeKeyResponse) GetApiKey() *ApiKey {
 	return nil
 }
 
+type MintFrontendTokenRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// An opaque id for the user the token is for, so per-user usage and
+	// limits work. Hash it first (e.g. HMAC-SHA256 of your user id): Geo
+	// stores it as given and it must not identify the person.
+	Subject string `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
+	// Lifetime in seconds: at most 900 (15 minutes); 0 means 900.
+	TtlSeconds int32 `protobuf:"varint,2,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
+	// Bind the token to one browser origin, e.g. "https://www.trailblaze.app".
+	// Unset means the app's frontend origins.
+	Origin *string `protobuf:"bytes,3,opt,name=origin,proto3,oneof" json:"origin,omitempty"`
+	// Narrow the endpoints the token may call. Unset means the app's frontend
+	// endpoints; it can never widen them.
+	AllowedEndpoints *Endpoints `protobuf:"bytes,4,opt,name=allowed_endpoints,json=allowedEndpoints,proto3" json:"allowed_endpoints,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MintFrontendTokenRequest) Reset() {
+	*x = MintFrontendTokenRequest{}
+	mi := &file_geo_v1_keys_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MintFrontendTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MintFrontendTokenRequest) ProtoMessage() {}
+
+func (x *MintFrontendTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_keys_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MintFrontendTokenRequest.ProtoReflect.Descriptor instead.
+func (*MintFrontendTokenRequest) Descriptor() ([]byte, []int) {
+	return file_geo_v1_keys_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *MintFrontendTokenRequest) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *MintFrontendTokenRequest) GetTtlSeconds() int32 {
+	if x != nil {
+		return x.TtlSeconds
+	}
+	return 0
+}
+
+func (x *MintFrontendTokenRequest) GetOrigin() string {
+	if x != nil && x.Origin != nil {
+		return *x.Origin
+	}
+	return ""
+}
+
+func (x *MintFrontendTokenRequest) GetAllowedEndpoints() *Endpoints {
+	if x != nil {
+		return x.AllowedEndpoints
+	}
+	return nil
+}
+
+type MintFrontendTokenResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The token (`geo_ft_…`), for `X-Geo-Key`. Only this response carries it.
+	FrontendToken string                 `protobuf:"bytes,1,opt,name=frontend_token,json=frontendToken,proto3" json:"frontend_token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MintFrontendTokenResponse) Reset() {
+	*x = MintFrontendTokenResponse{}
+	mi := &file_geo_v1_keys_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MintFrontendTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MintFrontendTokenResponse) ProtoMessage() {}
+
+func (x *MintFrontendTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_keys_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MintFrontendTokenResponse.ProtoReflect.Descriptor instead.
+func (*MintFrontendTokenResponse) Descriptor() ([]byte, []int) {
+	return file_geo_v1_keys_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *MintFrontendTokenResponse) GetFrontendToken() string {
+	if x != nil {
+		return x.FrontendToken
+	}
+	return ""
+}
+
+func (x *MintFrontendTokenResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 var File_geo_v1_keys_proto protoreflect.FileDescriptor
 
 const file_geo_v1_keys_proto_rawDesc = "" +
@@ -1205,7 +1334,18 @@ const file_geo_v1_keys_proto_rawDesc = "" +
 	"\x10RevokeKeyRequest\x12\x15\n" +
 	"\x06key_id\x18\x01 \x01(\tR\x05keyId\"<\n" +
 	"\x11RevokeKeyResponse\x12'\n" +
-	"\aapi_key\x18\x01 \x01(\v2\x0e.geo.v1.ApiKeyR\x06apiKey*P\n" +
+	"\aapi_key\x18\x01 \x01(\v2\x0e.geo.v1.ApiKeyR\x06apiKey\"\xbd\x01\n" +
+	"\x18MintFrontendTokenRequest\x12\x18\n" +
+	"\asubject\x18\x01 \x01(\tR\asubject\x12\x1f\n" +
+	"\vttl_seconds\x18\x02 \x01(\x05R\n" +
+	"ttlSeconds\x12\x1b\n" +
+	"\x06origin\x18\x03 \x01(\tH\x00R\x06origin\x88\x01\x01\x12>\n" +
+	"\x11allowed_endpoints\x18\x04 \x01(\v2\x11.geo.v1.EndpointsR\x10allowedEndpointsB\t\n" +
+	"\a_origin\"}\n" +
+	"\x19MintFrontendTokenResponse\x12%\n" +
+	"\x0efrontend_token\x18\x01 \x01(\tR\rfrontendToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt*P\n" +
 	"\aKeyType\x12\x18\n" +
 	"\x14KEY_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10KEY_TYPE_BACKEND\x10\x01\x12\x15\n" +
@@ -1213,13 +1353,14 @@ const file_geo_v1_keys_proto_rawDesc = "" +
 	"\aCapMode\x12\x18\n" +
 	"\x14CAP_MODE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rCAP_MODE_HARD\x10\x01\x12\x12\n" +
-	"\x0eCAP_MODE_ALERT\x10\x022\xcb\x02\n" +
+	"\x0eCAP_MODE_ALERT\x10\x022\xa5\x03\n" +
 	"\vKeysService\x12@\n" +
 	"\tCreateKey\x12\x18.geo.v1.CreateKeyRequest\x1a\x19.geo.v1.CreateKeyResponse\x127\n" +
 	"\x06GetKey\x12\x15.geo.v1.GetKeyRequest\x1a\x16.geo.v1.GetKeyResponse\x12=\n" +
 	"\bListKeys\x12\x17.geo.v1.ListKeysRequest\x1a\x18.geo.v1.ListKeysResponse\x12@\n" +
 	"\tUpdateKey\x12\x18.geo.v1.UpdateKeyRequest\x1a\x19.geo.v1.UpdateKeyResponse\x12@\n" +
-	"\tRevokeKey\x12\x18.geo.v1.RevokeKeyRequest\x1a\x19.geo.v1.RevokeKeyResponseB\x84\x01\n" +
+	"\tRevokeKey\x12\x18.geo.v1.RevokeKeyRequest\x1a\x19.geo.v1.RevokeKeyResponse\x12X\n" +
+	"\x11MintFrontendToken\x12 .geo.v1.MintFrontendTokenRequest\x1a!.geo.v1.MintFrontendTokenResponseB\x84\x01\n" +
 	"\n" +
 	"com.geo.v1B\tKeysProtoP\x01Z2github.com/aidenappl/geo-proto/gen/go/geo/v1;geov1\xa2\x02\x03GXX\xaa\x02\x06Geo.V1\xca\x02\x06Geo\\V1\xe2\x02\x12Geo\\V1\\GPBMetadata\xea\x02\aGeo::V1b\x06proto3"
 
@@ -1236,32 +1377,34 @@ func file_geo_v1_keys_proto_rawDescGZIP() []byte {
 }
 
 var file_geo_v1_keys_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_geo_v1_keys_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_geo_v1_keys_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_geo_v1_keys_proto_goTypes = []any{
-	(KeyType)(0),                  // 0: geo.v1.KeyType
-	(CapMode)(0),                  // 1: geo.v1.CapMode
-	(*Cap)(nil),                   // 2: geo.v1.Cap
-	(*Rate)(nil),                  // 3: geo.v1.Rate
-	(*Endpoints)(nil),             // 4: geo.v1.Endpoints
-	(*Strings)(nil),               // 5: geo.v1.Strings
-	(*KeyLimits)(nil),             // 6: geo.v1.KeyLimits
-	(*ApiKey)(nil),                // 7: geo.v1.ApiKey
-	(*CreateKeyRequest)(nil),      // 8: geo.v1.CreateKeyRequest
-	(*CreateKeyResponse)(nil),     // 9: geo.v1.CreateKeyResponse
-	(*GetKeyRequest)(nil),         // 10: geo.v1.GetKeyRequest
-	(*GetKeyResponse)(nil),        // 11: geo.v1.GetKeyResponse
-	(*ListKeysRequest)(nil),       // 12: geo.v1.ListKeysRequest
-	(*ListKeysResponse)(nil),      // 13: geo.v1.ListKeysResponse
-	(*UpdateKeyRequest)(nil),      // 14: geo.v1.UpdateKeyRequest
-	(*UpdateKeyResponse)(nil),     // 15: geo.v1.UpdateKeyResponse
-	(*RevokeKeyRequest)(nil),      // 16: geo.v1.RevokeKeyRequest
-	(*RevokeKeyResponse)(nil),     // 17: geo.v1.RevokeKeyResponse
-	(Endpoint)(0),                 // 18: geo.v1.Endpoint
-	(*timestamppb.Timestamp)(nil), // 19: google.protobuf.Timestamp
+	(KeyType)(0),                      // 0: geo.v1.KeyType
+	(CapMode)(0),                      // 1: geo.v1.CapMode
+	(*Cap)(nil),                       // 2: geo.v1.Cap
+	(*Rate)(nil),                      // 3: geo.v1.Rate
+	(*Endpoints)(nil),                 // 4: geo.v1.Endpoints
+	(*Strings)(nil),                   // 5: geo.v1.Strings
+	(*KeyLimits)(nil),                 // 6: geo.v1.KeyLimits
+	(*ApiKey)(nil),                    // 7: geo.v1.ApiKey
+	(*CreateKeyRequest)(nil),          // 8: geo.v1.CreateKeyRequest
+	(*CreateKeyResponse)(nil),         // 9: geo.v1.CreateKeyResponse
+	(*GetKeyRequest)(nil),             // 10: geo.v1.GetKeyRequest
+	(*GetKeyResponse)(nil),            // 11: geo.v1.GetKeyResponse
+	(*ListKeysRequest)(nil),           // 12: geo.v1.ListKeysRequest
+	(*ListKeysResponse)(nil),          // 13: geo.v1.ListKeysResponse
+	(*UpdateKeyRequest)(nil),          // 14: geo.v1.UpdateKeyRequest
+	(*UpdateKeyResponse)(nil),         // 15: geo.v1.UpdateKeyResponse
+	(*RevokeKeyRequest)(nil),          // 16: geo.v1.RevokeKeyRequest
+	(*RevokeKeyResponse)(nil),         // 17: geo.v1.RevokeKeyResponse
+	(*MintFrontendTokenRequest)(nil),  // 18: geo.v1.MintFrontendTokenRequest
+	(*MintFrontendTokenResponse)(nil), // 19: geo.v1.MintFrontendTokenResponse
+	(Endpoint)(0),                     // 20: geo.v1.Endpoint
+	(*timestamppb.Timestamp)(nil),     // 21: google.protobuf.Timestamp
 }
 var file_geo_v1_keys_proto_depIdxs = []int32{
 	1,  // 0: geo.v1.Cap.mode:type_name -> geo.v1.CapMode
-	18, // 1: geo.v1.Endpoints.values:type_name -> geo.v1.Endpoint
+	20, // 1: geo.v1.Endpoints.values:type_name -> geo.v1.Endpoint
 	3,  // 2: geo.v1.KeyLimits.rate:type_name -> geo.v1.Rate
 	3,  // 3: geo.v1.KeyLimits.per_ip_rate:type_name -> geo.v1.Rate
 	2,  // 4: geo.v1.KeyLimits.daily_cap:type_name -> geo.v1.Cap
@@ -1273,34 +1416,38 @@ var file_geo_v1_keys_proto_depIdxs = []int32{
 	0,  // 10: geo.v1.ApiKey.type:type_name -> geo.v1.KeyType
 	6,  // 11: geo.v1.ApiKey.limits:type_name -> geo.v1.KeyLimits
 	6,  // 12: geo.v1.ApiKey.effective_limits:type_name -> geo.v1.KeyLimits
-	19, // 13: geo.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
-	19, // 14: geo.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
-	19, // 15: geo.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	19, // 16: geo.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	21, // 13: geo.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
+	21, // 14: geo.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
+	21, // 15: geo.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	21, // 16: geo.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 17: geo.v1.CreateKeyRequest.type:type_name -> geo.v1.KeyType
 	6,  // 18: geo.v1.CreateKeyRequest.limits:type_name -> geo.v1.KeyLimits
-	19, // 19: geo.v1.CreateKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	21, // 19: geo.v1.CreateKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
 	7,  // 20: geo.v1.CreateKeyResponse.api_key:type_name -> geo.v1.ApiKey
 	7,  // 21: geo.v1.GetKeyResponse.api_key:type_name -> geo.v1.ApiKey
 	7,  // 22: geo.v1.ListKeysResponse.api_keys:type_name -> geo.v1.ApiKey
 	6,  // 23: geo.v1.UpdateKeyRequest.limits:type_name -> geo.v1.KeyLimits
 	7,  // 24: geo.v1.UpdateKeyResponse.api_key:type_name -> geo.v1.ApiKey
 	7,  // 25: geo.v1.RevokeKeyResponse.api_key:type_name -> geo.v1.ApiKey
-	8,  // 26: geo.v1.KeysService.CreateKey:input_type -> geo.v1.CreateKeyRequest
-	10, // 27: geo.v1.KeysService.GetKey:input_type -> geo.v1.GetKeyRequest
-	12, // 28: geo.v1.KeysService.ListKeys:input_type -> geo.v1.ListKeysRequest
-	14, // 29: geo.v1.KeysService.UpdateKey:input_type -> geo.v1.UpdateKeyRequest
-	16, // 30: geo.v1.KeysService.RevokeKey:input_type -> geo.v1.RevokeKeyRequest
-	9,  // 31: geo.v1.KeysService.CreateKey:output_type -> geo.v1.CreateKeyResponse
-	11, // 32: geo.v1.KeysService.GetKey:output_type -> geo.v1.GetKeyResponse
-	13, // 33: geo.v1.KeysService.ListKeys:output_type -> geo.v1.ListKeysResponse
-	15, // 34: geo.v1.KeysService.UpdateKey:output_type -> geo.v1.UpdateKeyResponse
-	17, // 35: geo.v1.KeysService.RevokeKey:output_type -> geo.v1.RevokeKeyResponse
-	31, // [31:36] is the sub-list for method output_type
-	26, // [26:31] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	4,  // 26: geo.v1.MintFrontendTokenRequest.allowed_endpoints:type_name -> geo.v1.Endpoints
+	21, // 27: geo.v1.MintFrontendTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	8,  // 28: geo.v1.KeysService.CreateKey:input_type -> geo.v1.CreateKeyRequest
+	10, // 29: geo.v1.KeysService.GetKey:input_type -> geo.v1.GetKeyRequest
+	12, // 30: geo.v1.KeysService.ListKeys:input_type -> geo.v1.ListKeysRequest
+	14, // 31: geo.v1.KeysService.UpdateKey:input_type -> geo.v1.UpdateKeyRequest
+	16, // 32: geo.v1.KeysService.RevokeKey:input_type -> geo.v1.RevokeKeyRequest
+	18, // 33: geo.v1.KeysService.MintFrontendToken:input_type -> geo.v1.MintFrontendTokenRequest
+	9,  // 34: geo.v1.KeysService.CreateKey:output_type -> geo.v1.CreateKeyResponse
+	11, // 35: geo.v1.KeysService.GetKey:output_type -> geo.v1.GetKeyResponse
+	13, // 36: geo.v1.KeysService.ListKeys:output_type -> geo.v1.ListKeysResponse
+	15, // 37: geo.v1.KeysService.UpdateKey:output_type -> geo.v1.UpdateKeyResponse
+	17, // 38: geo.v1.KeysService.RevokeKey:output_type -> geo.v1.RevokeKeyResponse
+	19, // 39: geo.v1.KeysService.MintFrontendToken:output_type -> geo.v1.MintFrontendTokenResponse
+	34, // [34:40] is the sub-list for method output_type
+	28, // [28:34] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_geo_v1_keys_proto_init() }
@@ -1311,13 +1458,14 @@ func file_geo_v1_keys_proto_init() {
 	file_geo_v1_common_proto_init()
 	file_geo_v1_keys_proto_msgTypes[4].OneofWrappers = []any{}
 	file_geo_v1_keys_proto_msgTypes[12].OneofWrappers = []any{}
+	file_geo_v1_keys_proto_msgTypes[16].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_geo_v1_keys_proto_rawDesc), len(file_geo_v1_keys_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

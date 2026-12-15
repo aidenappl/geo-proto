@@ -590,7 +590,7 @@ export const RevokeInviteResponseSchema: GenMessage<RevokeInviteResponse> = /*@_
  * OrgsService administers tenants (orgs), their members and invites. Admin
  * only: an SSO session or a `geo_pat_` personal token (`Authorization:
  * Bearer geo_pat_…`), or the bootstrap admin token; never a `geo_sk_` or
- * `geo_pk_` key. A row outside the caller's orgs answers NotFound.
+ * `geo_pk_` key or `geo_ft_` token. A row outside the caller's orgs answers NotFound.
  *
  * @generated from service geo.v1.OrgsService
  */

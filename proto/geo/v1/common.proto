@@ -162,7 +162,7 @@ enum ActorKind {
   ACTOR_KIND_ADMIN_TOKEN = 1;
   // A person: an SSO session or a `geo_pat_` personal token.
   ACTOR_KIND_ACCOUNT = 2;
-  // A `geo_sk_` or `geo_pk_` key.
+  // A `geo_sk_` or `geo_pk_` key, or a `geo_ft_` frontend token.
   ACTOR_KIND_KEY = 3;
   // Geo itself: a background job.
   ACTOR_KIND_SYSTEM = 4;

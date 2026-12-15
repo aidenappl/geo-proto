@@ -612,7 +612,7 @@ export enum ActorKind {
   ACCOUNT = 2,
 
   /**
-   * A `geo_sk_` or `geo_pk_` key.
+   * A `geo_sk_` or `geo_pk_` key, or a `geo_ft_` frontend token.
    *
    * @generated from enum value: ACTOR_KIND_KEY = 3;
    */

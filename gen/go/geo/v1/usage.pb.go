@@ -88,6 +88,14 @@ const (
 	UsageGroupBy_USAGE_GROUP_BY_KEY         UsageGroupBy = 2
 	UsageGroupBy_USAGE_GROUP_BY_ENDPOINT    UsageGroupBy = 3
 	UsageGroupBy_USAGE_GROUP_BY_SERVED_FROM UsageGroupBy = 4
+	// The browser origin (frontend keys and tokens).
+	UsageGroupBy_USAGE_GROUP_BY_ORIGIN UsageGroupBy = 5
+	// The engine that answered (UsageRow.engine).
+	UsageGroupBy_USAGE_GROUP_BY_ENGINE   UsageGroupBy = 6
+	UsageGroupBy_USAGE_GROUP_BY_KEY_TYPE UsageGroupBy = 7
+	// The visitor's network, cut to /24 (IPv4) or /48 (IPv6); frontend keys
+	// and tokens only.
+	UsageGroupBy_USAGE_GROUP_BY_NETWORK UsageGroupBy = 8
 )
 
 // Enum value maps for UsageGroupBy.
@@ -98,6 +106,10 @@ var (
 		2: "USAGE_GROUP_BY_KEY",
 		3: "USAGE_GROUP_BY_ENDPOINT",
 		4: "USAGE_GROUP_BY_SERVED_FROM",
+		5: "USAGE_GROUP_BY_ORIGIN",
+		6: "USAGE_GROUP_BY_ENGINE",
+		7: "USAGE_GROUP_BY_KEY_TYPE",
+		8: "USAGE_GROUP_BY_NETWORK",
 	}
 	UsageGroupBy_value = map[string]int32{
 		"USAGE_GROUP_BY_UNSPECIFIED": 0,
@@ -105,6 +117,10 @@ var (
 		"USAGE_GROUP_BY_KEY":         2,
 		"USAGE_GROUP_BY_ENDPOINT":    3,
 		"USAGE_GROUP_BY_SERVED_FROM": 4,
+		"USAGE_GROUP_BY_ORIGIN":      5,
+		"USAGE_GROUP_BY_ENGINE":      6,
+		"USAGE_GROUP_BY_KEY_TYPE":    7,
+		"USAGE_GROUP_BY_NETWORK":     8,
 	}
 )
 
@@ -150,9 +166,23 @@ type UsageRow struct {
 	// Lookups refused by a rate limit or cap.
 	Refused int64 `protobuf:"varint,7,opt,name=refused,proto3" json:"refused,omitempty"`
 	// Lookups that found nothing.
-	Misses        int64 `protobuf:"varint,8,opt,name=misses,proto3" json:"misses,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Misses int64  `protobuf:"varint,8,opt,name=misses,proto3" json:"misses,omitempty"`
+	Origin string `protobuf:"bytes,9,opt,name=origin,proto3" json:"origin,omitempty"`
+	// The data that answered, for lookups an engine or override answered.
+	Engine  Source  `protobuf:"varint,10,opt,name=engine,proto3,enum=geo.v1.Source" json:"engine,omitempty"`
+	KeyType KeyType `protobuf:"varint,11,opt,name=key_type,json=keyType,proto3,enum=geo.v1.KeyType" json:"key_type,omitempty"`
+	// e.g. "203.0.113.0/24".
+	Network string `protobuf:"bytes,12,opt,name=network,proto3" json:"network,omitempty"`
+	// Autocomplete searches, counted by session id: a whole search, not each
+	// keystroke.
+	Sessions int64 `protobuf:"varint,13,opt,name=sessions,proto3" json:"sessions,omitempty"`
+	// Server-time histogram: latency_buckets[i] counts lookups that took less
+	// than GetUsageResponse.latency_bucket_bounds_ms[i] (and at least the
+	// bound before it); the last entry counts the rest. Counts sum exactly
+	// across rows and buckets, so percentiles can be computed at any rollup.
+	LatencyBuckets []int64 `protobuf:"varint,14,rep,packed,name=latency_buckets,json=latencyBuckets,proto3" json:"latency_buckets,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UsageRow) Reset() {
@@ -239,6 +269,48 @@ func (x *UsageRow) GetMisses() int64 {
 		return x.Misses
 	}
 	return 0
+}
+
+func (x *UsageRow) GetOrigin() string {
+	if x != nil {
+		return x.Origin
+	}
+	return ""
+}
+
+func (x *UsageRow) GetEngine() Source {
+	if x != nil {
+		return x.Engine
+	}
+	return Source_SOURCE_UNSPECIFIED
+}
+
+func (x *UsageRow) GetKeyType() KeyType {
+	if x != nil {
+		return x.KeyType
+	}
+	return KeyType_KEY_TYPE_UNSPECIFIED
+}
+
+func (x *UsageRow) GetNetwork() string {
+	if x != nil {
+		return x.Network
+	}
+	return ""
+}
+
+func (x *UsageRow) GetSessions() int64 {
+	if x != nil {
+		return x.Sessions
+	}
+	return 0
+}
+
+func (x *UsageRow) GetLatencyBuckets() []int64 {
+	if x != nil {
+		return x.LatencyBuckets
+	}
+	return nil
 }
 
 type GetUsageRequest struct {
@@ -329,10 +401,14 @@ func (x *GetUsageRequest) GetGroupBy() []UsageGroupBy {
 }
 
 type GetUsageResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Rows          []*UsageRow            `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Rows  []*UsageRow            `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
+	// Upper bounds, in milliseconds and ascending, of
+	// UsageRow.latency_buckets; there is one more bucket than bounds. Fixed by
+	// geo-api, e.g. [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000].
+	LatencyBucketBoundsMs []float64 `protobuf:"fixed64,2,rep,packed,name=latency_bucket_bounds_ms,json=latencyBucketBoundsMs,proto3" json:"latency_bucket_bounds_ms,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *GetUsageResponse) Reset() {
@@ -368,6 +444,13 @@ func (*GetUsageResponse) Descriptor() ([]byte, []int) {
 func (x *GetUsageResponse) GetRows() []*UsageRow {
 	if x != nil {
 		return x.Rows
+	}
+	return nil
+}
+
+func (x *GetUsageResponse) GetLatencyBucketBoundsMs() []float64 {
+	if x != nil {
+		return x.LatencyBucketBoundsMs
 	}
 	return nil
 }
@@ -535,7 +618,7 @@ var File_geo_v1_usage_proto protoreflect.FileDescriptor
 
 const file_geo_v1_usage_proto_rawDesc = "" +
 	"\n" +
-	"\x12geo/v1/usage.proto\x12\x06geo.v1\x1a\x13geo/v1/common.proto\x1a\x11geo/v1/keys.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x02\n" +
+	"\x12geo/v1/usage.proto\x12\x06geo.v1\x1a\x13geo/v1/common.proto\x1a\x11geo/v1/keys.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\x03\n" +
 	"\bUsageRow\x122\n" +
 	"\x06bucket\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x06bucket\x12\x15\n" +
 	"\x06app_id\x18\x02 \x01(\tR\x05appId\x12\x15\n" +
@@ -545,16 +628,24 @@ const file_geo_v1_usage_proto_rawDesc = "" +
 	"servedFrom\x12\x18\n" +
 	"\alookups\x18\x06 \x01(\x03R\alookups\x12\x18\n" +
 	"\arefused\x18\a \x01(\x03R\arefused\x12\x16\n" +
-	"\x06misses\x18\b \x01(\x03R\x06misses\"\xdd\x01\n" +
+	"\x06misses\x18\b \x01(\x03R\x06misses\x12\x16\n" +
+	"\x06origin\x18\t \x01(\tR\x06origin\x12&\n" +
+	"\x06engine\x18\n" +
+	" \x01(\x0e2\x0e.geo.v1.SourceR\x06engine\x12*\n" +
+	"\bkey_type\x18\v \x01(\x0e2\x0f.geo.v1.KeyTypeR\akeyType\x12\x18\n" +
+	"\anetwork\x18\f \x01(\tR\anetwork\x12\x1a\n" +
+	"\bsessions\x18\r \x01(\x03R\bsessions\x12'\n" +
+	"\x0flatency_buckets\x18\x0e \x03(\x03R\x0elatencyBuckets\"\xdd\x01\n" +
 	"\x0fGetUsageRequest\x12\x10\n" +
 	"\x03org\x18\x01 \x01(\tR\x03org\x12\x10\n" +
 	"\x03app\x18\x02 \x01(\tR\x03app\x12\x15\n" +
 	"\x06key_id\x18\x03 \x01(\tR\x05keyId\x12'\n" +
 	"\x05range\x18\x04 \x01(\v2\x11.geo.v1.TimeRangeR\x05range\x125\n" +
 	"\vgranularity\x18\x05 \x01(\x0e2\x13.geo.v1.GranularityR\vgranularity\x12/\n" +
-	"\bgroup_by\x18\x06 \x03(\x0e2\x14.geo.v1.UsageGroupByR\agroupBy\"8\n" +
+	"\bgroup_by\x18\x06 \x03(\x0e2\x14.geo.v1.UsageGroupByR\agroupBy\"q\n" +
 	"\x10GetUsageResponse\x12$\n" +
-	"\x04rows\x18\x01 \x03(\v2\x10.geo.v1.UsageRowR\x04rows\"w\n" +
+	"\x04rows\x18\x01 \x03(\v2\x10.geo.v1.UsageRowR\x04rows\x127\n" +
+	"\x18latency_bucket_bounds_ms\x18\x02 \x03(\x01R\x15latencyBucketBoundsMs\"w\n" +
 	"\tCapStatus\x12\x1d\n" +
 	"\x03cap\x18\x01 \x01(\v2\v.geo.v1.CapR\x03cap\x12\x12\n" +
 	"\x04used\x18\x02 \x01(\x03R\x04used\x127\n" +
@@ -569,13 +660,17 @@ const file_geo_v1_usage_proto_rawDesc = "" +
 	"\x10GRANULARITY_HOUR\x10\x01\x12\x13\n" +
 	"\x0fGRANULARITY_DAY\x10\x02\x12\x15\n" +
 	"\x11GRANULARITY_MONTH\x10\x03\x12\x16\n" +
-	"\x12GRANULARITY_MINUTE\x10\x04*\x9b\x01\n" +
+	"\x12GRANULARITY_MINUTE\x10\x04*\x8a\x02\n" +
 	"\fUsageGroupBy\x12\x1e\n" +
 	"\x1aUSAGE_GROUP_BY_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12USAGE_GROUP_BY_APP\x10\x01\x12\x16\n" +
 	"\x12USAGE_GROUP_BY_KEY\x10\x02\x12\x1b\n" +
 	"\x17USAGE_GROUP_BY_ENDPOINT\x10\x03\x12\x1e\n" +
-	"\x1aUSAGE_GROUP_BY_SERVED_FROM\x10\x042\x8c\x01\n" +
+	"\x1aUSAGE_GROUP_BY_SERVED_FROM\x10\x04\x12\x19\n" +
+	"\x15USAGE_GROUP_BY_ORIGIN\x10\x05\x12\x19\n" +
+	"\x15USAGE_GROUP_BY_ENGINE\x10\x06\x12\x1b\n" +
+	"\x17USAGE_GROUP_BY_KEY_TYPE\x10\a\x12\x1a\n" +
+	"\x16USAGE_GROUP_BY_NETWORK\x10\b2\x8c\x01\n" +
 	"\fUsageService\x12=\n" +
 	"\bGetUsage\x12\x17.geo.v1.GetUsageRequest\x1a\x18.geo.v1.GetUsageResponse\x12=\n" +
 	"\bGetQuota\x12\x17.geo.v1.GetQuotaRequest\x1a\x18.geo.v1.GetQuotaResponseB\x85\x01\n" +
@@ -609,30 +704,34 @@ var file_geo_v1_usage_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
 	(Endpoint)(0),                 // 9: geo.v1.Endpoint
 	(ServedFrom)(0),               // 10: geo.v1.ServedFrom
-	(*TimeRange)(nil),             // 11: geo.v1.TimeRange
-	(*Cap)(nil),                   // 12: geo.v1.Cap
+	(Source)(0),                   // 11: geo.v1.Source
+	(KeyType)(0),                  // 12: geo.v1.KeyType
+	(*TimeRange)(nil),             // 13: geo.v1.TimeRange
+	(*Cap)(nil),                   // 14: geo.v1.Cap
 }
 var file_geo_v1_usage_proto_depIdxs = []int32{
 	8,  // 0: geo.v1.UsageRow.bucket:type_name -> google.protobuf.Timestamp
 	9,  // 1: geo.v1.UsageRow.endpoint:type_name -> geo.v1.Endpoint
 	10, // 2: geo.v1.UsageRow.served_from:type_name -> geo.v1.ServedFrom
-	11, // 3: geo.v1.GetUsageRequest.range:type_name -> geo.v1.TimeRange
-	0,  // 4: geo.v1.GetUsageRequest.granularity:type_name -> geo.v1.Granularity
-	1,  // 5: geo.v1.GetUsageRequest.group_by:type_name -> geo.v1.UsageGroupBy
-	2,  // 6: geo.v1.GetUsageResponse.rows:type_name -> geo.v1.UsageRow
-	12, // 7: geo.v1.CapStatus.cap:type_name -> geo.v1.Cap
-	8,  // 8: geo.v1.CapStatus.resets_at:type_name -> google.protobuf.Timestamp
-	5,  // 9: geo.v1.GetQuotaResponse.daily:type_name -> geo.v1.CapStatus
-	5,  // 10: geo.v1.GetQuotaResponse.monthly:type_name -> geo.v1.CapStatus
-	3,  // 11: geo.v1.UsageService.GetUsage:input_type -> geo.v1.GetUsageRequest
-	6,  // 12: geo.v1.UsageService.GetQuota:input_type -> geo.v1.GetQuotaRequest
-	4,  // 13: geo.v1.UsageService.GetUsage:output_type -> geo.v1.GetUsageResponse
-	7,  // 14: geo.v1.UsageService.GetQuota:output_type -> geo.v1.GetQuotaResponse
-	13, // [13:15] is the sub-list for method output_type
-	11, // [11:13] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	11, // 3: geo.v1.UsageRow.engine:type_name -> geo.v1.Source
+	12, // 4: geo.v1.UsageRow.key_type:type_name -> geo.v1.KeyType
+	13, // 5: geo.v1.GetUsageRequest.range:type_name -> geo.v1.TimeRange
+	0,  // 6: geo.v1.GetUsageRequest.granularity:type_name -> geo.v1.Granularity
+	1,  // 7: geo.v1.GetUsageRequest.group_by:type_name -> geo.v1.UsageGroupBy
+	2,  // 8: geo.v1.GetUsageResponse.rows:type_name -> geo.v1.UsageRow
+	14, // 9: geo.v1.CapStatus.cap:type_name -> geo.v1.Cap
+	8,  // 10: geo.v1.CapStatus.resets_at:type_name -> google.protobuf.Timestamp
+	5,  // 11: geo.v1.GetQuotaResponse.daily:type_name -> geo.v1.CapStatus
+	5,  // 12: geo.v1.GetQuotaResponse.monthly:type_name -> geo.v1.CapStatus
+	3,  // 13: geo.v1.UsageService.GetUsage:input_type -> geo.v1.GetUsageRequest
+	6,  // 14: geo.v1.UsageService.GetQuota:input_type -> geo.v1.GetQuotaRequest
+	4,  // 15: geo.v1.UsageService.GetUsage:output_type -> geo.v1.GetUsageResponse
+	7,  // 16: geo.v1.UsageService.GetQuota:output_type -> geo.v1.GetQuotaResponse
+	15, // [15:17] is the sub-list for method output_type
+	13, // [13:15] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_geo_v1_usage_proto_init() }

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file geo/v1/keys.proto.
  */
 export const file_geo_v1_keys: GenFile = /*@__PURE__*/
-  fileDesc("ChFnZW8vdjEva2V5cy5wcm90bxIGZ2VvLnYxIjMKA0NhcBINCgVsaW1pdBgBIAEoAxIdCgRtb2RlGAIgASgOMg8uZ2VvLnYxLkNhcE1vZGUiKQoEUmF0ZRISCgpwZXJfc2Vjb25kGAEgASgFEg0KBWJ1cnN0GAIgASgFIi0KCUVuZHBvaW50cxIgCgZ2YWx1ZXMYASADKA4yEC5nZW8udjEuRW5kcG9pbnQiGQoHU3RyaW5ncxIOCgZ2YWx1ZXMYASADKAki1wMKCUtleUxpbWl0cxIaCgRyYXRlGAEgASgLMgwuZ2VvLnYxLlJhdGUSIQoLcGVyX2lwX3JhdGUYAiABKAsyDC5nZW8udjEuUmF0ZRIeCglkYWlseV9jYXAYAyABKAsyCy5nZW8udjEuQ2FwEiAKC21vbnRobHlfY2FwGAQgASgLMgsuZ2VvLnYxLkNhcBIYCgttYXhfcmVzdWx0cxgFIAEoBUgAiAEBEh0KEG1heF9xdWVyeV9sZW5ndGgYBiABKAVIAYgBARIjChZtaW5fYXV0b2NvbXBsZXRlX2NoYXJzGAcgASgFSAKIAQESLAoRYWxsb3dlZF9lbmRwb2ludHMYCCABKAsyES5nZW8udjEuRW5kcG9pbnRzEigKD2FsbG93ZWRfb3JpZ2lucxgJIAEoCzIPLmdlby52MS5TdHJpbmdzEigKD2FsbG93ZWRfYXBwX2lkcxgKIAEoCzIPLmdlby52MS5TdHJpbmdzEikKEGFsbG93ZWRfbmV0d29ya3MYCyABKAsyDy5nZW8udjEuU3RyaW5nc0IOCgxfbWF4X3Jlc3VsdHNCEwoRX21heF9xdWVyeV9sZW5ndGhCGQoXX21pbl9hdXRvY29tcGxldGVfY2hhcnMi8wIKBkFwaUtleRIKCgJpZBgBIAEoCRIOCgZhcHBfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIdCgR0eXBlGAQgASgOMg8uZ2VvLnYxLktleVR5cGUSDgoGcHJlZml4GAUgASgJEiEKBmxpbWl0cxgGIAEoCzIRLmdlby52MS5LZXlMaW1pdHMSKwoQZWZmZWN0aXZlX2xpbWl0cxgHIAEoCzIRLmdlby52MS5LZXlMaW1pdHMSLgoKZXhwaXJlc19hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF91c2VkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpyZXZva2VkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKfAQoQQ3JlYXRlS2V5UmVxdWVzdBILCgNhcHAYASABKAkSDAoEbmFtZRgCIAEoCRIdCgR0eXBlGAMgASgOMg8uZ2VvLnYxLktleVR5cGUSIQoGbGltaXRzGAQgASgLMhEuZ2VvLnYxLktleUxpbWl0cxIuCgpleHBpcmVzX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJBChFDcmVhdGVLZXlSZXNwb25zZRIfCgdhcGlfa2V5GAEgASgLMg4uZ2VvLnYxLkFwaUtleRILCgNrZXkYAiABKAkiHwoNR2V0S2V5UmVxdWVzdBIOCgZrZXlfaWQYASABKAkiMQoOR2V0S2V5UmVzcG9uc2USHwoHYXBpX2tleRgBIAEoCzIOLmdlby52MS5BcGlLZXkiRQoPTGlzdEtleXNSZXF1ZXN0EgsKA2FwcBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCSJNChBMaXN0S2V5c1Jlc3BvbnNlEiAKCGFwaV9rZXlzGAEgAygLMg4uZ2VvLnYxLkFwaUtleRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiYQoQVXBkYXRlS2V5UmVxdWVzdBIOCgZrZXlfaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEiEKBmxpbWl0cxgDIAEoCzIRLmdlby52MS5LZXlMaW1pdHNCBwoFX25hbWUiNAoRVXBkYXRlS2V5UmVzcG9uc2USHwoHYXBpX2tleRgBIAEoCzIOLmdlby52MS5BcGlLZXkiIgoQUmV2b2tlS2V5UmVxdWVzdBIOCgZrZXlfaWQYASABKAkiNAoRUmV2b2tlS2V5UmVzcG9uc2USHwoHYXBpX2tleRgBIAEoCzIOLmdlby52MS5BcGlLZXkqUAoHS2V5VHlwZRIYChRLRVlfVFlQRV9VTlNQRUNJRklFRBAAEhQKEEtFWV9UWVBFX0JBQ0tFTkQQARIVChFLRVlfVFlQRV9GUk9OVEVORBACKkoKB0NhcE1vZGUSGAoUQ0FQX01PREVfVU5TUEVDSUZJRUQQABIRCg1DQVBfTU9ERV9IQVJEEAESEgoOQ0FQX01PREVfQUxFUlQQAjLLAgoLS2V5c1NlcnZpY2USQAoJQ3JlYXRlS2V5EhguZ2VvLnYxLkNyZWF0ZUtleVJlcXVlc3QaGS5nZW8udjEuQ3JlYXRlS2V5UmVzcG9uc2USNwoGR2V0S2V5EhUuZ2VvLnYxLkdldEtleVJlcXVlc3QaFi5nZW8udjEuR2V0S2V5UmVzcG9uc2USPQoITGlzdEtleXMSFy5nZW8udjEuTGlzdEtleXNSZXF1ZXN0GhguZ2VvLnYxLkxpc3RLZXlzUmVzcG9uc2USQAoJVXBkYXRlS2V5EhguZ2VvLnYxLlVwZGF0ZUtleVJlcXVlc3QaGS5nZW8udjEuVXBkYXRlS2V5UmVzcG9uc2USQAoJUmV2b2tlS2V5EhguZ2VvLnYxLlJldm9rZUtleVJlcXVlc3QaGS5nZW8udjEuUmV2b2tlS2V5UmVzcG9uc2VChAEKCmNvbS5nZW8udjFCCUtleXNQcm90b1ABWjJnaXRodWIuY29tL2FpZGVuYXBwbC9nZW8tcHJvdG8vZ2VuL2dvL2dlby92MTtnZW92MaICA0dYWKoCBkdlby5WMcoCBkdlb1xWMeICEkdlb1xWMVxHUEJNZXRhZGF0YeoCB0dlbzo6VjFiBnByb3RvMw", [file_geo_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChFnZW8vdjEva2V5cy5wcm90bxIGZ2VvLnYxIjMKA0NhcBINCgVsaW1pdBgBIAEoAxIdCgRtb2RlGAIgASgOMg8uZ2VvLnYxLkNhcE1vZGUiKQoEUmF0ZRISCgpwZXJfc2Vjb25kGAEgASgFEg0KBWJ1cnN0GAIgASgFIi0KCUVuZHBvaW50cxIgCgZ2YWx1ZXMYASADKA4yEC5nZW8udjEuRW5kcG9pbnQiGQoHU3RyaW5ncxIOCgZ2YWx1ZXMYASADKAki1wMKCUtleUxpbWl0cxIaCgRyYXRlGAEgASgLMgwuZ2VvLnYxLlJhdGUSIQoLcGVyX2lwX3JhdGUYAiABKAsyDC5nZW8udjEuUmF0ZRIeCglkYWlseV9jYXAYAyABKAsyCy5nZW8udjEuQ2FwEiAKC21vbnRobHlfY2FwGAQgASgLMgsuZ2VvLnYxLkNhcBIYCgttYXhfcmVzdWx0cxgFIAEoBUgAiAEBEh0KEG1heF9xdWVyeV9sZW5ndGgYBiABKAVIAYgBARIjChZtaW5fYXV0b2NvbXBsZXRlX2NoYXJzGAcgASgFSAKIAQESLAoRYWxsb3dlZF9lbmRwb2ludHMYCCABKAsyES5nZW8udjEuRW5kcG9pbnRzEigKD2FsbG93ZWRfb3JpZ2lucxgJIAEoCzIPLmdlby52MS5TdHJpbmdzEigKD2FsbG93ZWRfYXBwX2lkcxgKIAEoCzIPLmdlby52MS5TdHJpbmdzEikKEGFsbG93ZWRfbmV0d29ya3MYCyABKAsyDy5nZW8udjEuU3RyaW5nc0IOCgxfbWF4X3Jlc3VsdHNCEwoRX21heF9xdWVyeV9sZW5ndGhCGQoXX21pbl9hdXRvY29tcGxldGVfY2hhcnMi8wIKBkFwaUtleRIKCgJpZBgBIAEoCRIOCgZhcHBfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIdCgR0eXBlGAQgASgOMg8uZ2VvLnYxLktleVR5cGUSDgoGcHJlZml4GAUgASgJEiEKBmxpbWl0cxgGIAEoCzIRLmdlby52MS5LZXlMaW1pdHMSKwoQZWZmZWN0aXZlX2xpbWl0cxgHIAEoCzIRLmdlby52MS5LZXlMaW1pdHMSLgoKZXhwaXJlc19hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF91c2VkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpyZXZva2VkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKfAQoQQ3JlYXRlS2V5UmVxdWVzdBILCgNhcHAYASABKAkSDAoEbmFtZRgCIAEoCRIdCgR0eXBlGAMgASgOMg8uZ2VvLnYxLktleVR5cGUSIQoGbGltaXRzGAQgASgLMhEuZ2VvLnYxLktleUxpbWl0cxIuCgpleHBpcmVzX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJBChFDcmVhdGVLZXlSZXNwb25zZRIfCgdhcGlfa2V5GAEgASgLMg4uZ2VvLnYxLkFwaUtleRILCgNrZXkYAiABKAkiHwoNR2V0S2V5UmVxdWVzdBIOCgZrZXlfaWQYASABKAkiMQoOR2V0S2V5UmVzcG9uc2USHwoHYXBpX2tleRgBIAEoCzIOLmdlby52MS5BcGlLZXkiRQoPTGlzdEtleXNSZXF1ZXN0EgsKA2FwcBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCSJNChBMaXN0S2V5c1Jlc3BvbnNlEiAKCGFwaV9rZXlzGAEgAygLMg4uZ2VvLnYxLkFwaUtleRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiYQoQVXBkYXRlS2V5UmVxdWVzdBIOCgZrZXlfaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEiEKBmxpbWl0cxgDIAEoCzIRLmdlby52MS5LZXlMaW1pdHNCBwoFX25hbWUiNAoRVXBkYXRlS2V5UmVzcG9uc2USHwoHYXBpX2tleRgBIAEoCzIOLmdlby52MS5BcGlLZXkiIgoQUmV2b2tlS2V5UmVxdWVzdBIOCgZrZXlfaWQYASABKAkiNAoRUmV2b2tlS2V5UmVzcG9uc2USHwoHYXBpX2tleRgBIAEoCzIOLmdlby52MS5BcGlLZXkijgEKGE1pbnRGcm9udGVuZFRva2VuUmVxdWVzdBIPCgdzdWJqZWN0GAEgASgJEhMKC3R0bF9zZWNvbmRzGAIgASgFEhMKBm9yaWdpbhgDIAEoCUgAiAEBEiwKEWFsbG93ZWRfZW5kcG9pbnRzGAQgASgLMhEuZ2VvLnYxLkVuZHBvaW50c0IJCgdfb3JpZ2luImMKGU1pbnRGcm9udGVuZFRva2VuUmVzcG9uc2USFgoOZnJvbnRlbmRfdG9rZW4YASABKAkSLgoKZXhwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAqUAoHS2V5VHlwZRIYChRLRVlfVFlQRV9VTlNQRUNJRklFRBAAEhQKEEtFWV9UWVBFX0JBQ0tFTkQQARIVChFLRVlfVFlQRV9GUk9OVEVORBACKkoKB0NhcE1vZGUSGAoUQ0FQX01PREVfVU5TUEVDSUZJRUQQABIRCg1DQVBfTU9ERV9IQVJEEAESEgoOQ0FQX01PREVfQUxFUlQQAjKlAwoLS2V5c1NlcnZpY2USQAoJQ3JlYXRlS2V5EhguZ2VvLnYxLkNyZWF0ZUtleVJlcXVlc3QaGS5nZW8udjEuQ3JlYXRlS2V5UmVzcG9uc2USNwoGR2V0S2V5EhUuZ2VvLnYxLkdldEtleVJlcXVlc3QaFi5nZW8udjEuR2V0S2V5UmVzcG9uc2USPQoITGlzdEtleXMSFy5nZW8udjEuTGlzdEtleXNSZXF1ZXN0GhguZ2VvLnYxLkxpc3RLZXlzUmVzcG9uc2USQAoJVXBkYXRlS2V5EhguZ2VvLnYxLlVwZGF0ZUtleVJlcXVlc3QaGS5nZW8udjEuVXBkYXRlS2V5UmVzcG9uc2USQAoJUmV2b2tlS2V5EhguZ2VvLnYxLlJldm9rZUtleVJlcXVlc3QaGS5nZW8udjEuUmV2b2tlS2V5UmVzcG9uc2USWAoRTWludEZyb250ZW5kVG9rZW4SIC5nZW8udjEuTWludEZyb250ZW5kVG9rZW5SZXF1ZXN0GiEuZ2VvLnYxLk1pbnRGcm9udGVuZFRva2VuUmVzcG9uc2VChAEKCmNvbS5nZW8udjFCCUtleXNQcm90b1ABWjJnaXRodWIuY29tL2FpZGVuYXBwbC9nZW8tcHJvdG8vZ2VuL2dvL2dlby92MTtnZW92MaICA0dYWKoCBkdlby5WMcoCBkdlb1xWMeICEkdlb1xWMVxHUEJNZXRhZGF0YeoCB0dlbzo6VjFiBnByb3RvMw", [file_geo_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * Cap limits lookups per period (a UTC day or calendar month).
@@ -514,6 +514,74 @@ export const RevokeKeyResponseSchema: GenMessage<RevokeKeyResponse> = /*@__PURE_
   messageDesc(file_geo_v1_keys, 15);
 
 /**
+ * @generated from message geo.v1.MintFrontendTokenRequest
+ */
+export type MintFrontendTokenRequest = Message<"geo.v1.MintFrontendTokenRequest"> & {
+  /**
+   * An opaque id for the user the token is for, so per-user usage and
+   * limits work. Hash it first (e.g. HMAC-SHA256 of your user id): Geo
+   * stores it as given and it must not identify the person.
+   *
+   * @generated from field: string subject = 1;
+   */
+  subject: string;
+
+  /**
+   * Lifetime in seconds: at most 900 (15 minutes); 0 means 900.
+   *
+   * @generated from field: int32 ttl_seconds = 2;
+   */
+  ttlSeconds: number;
+
+  /**
+   * Bind the token to one browser origin, e.g. "https://www.trailblaze.app".
+   * Unset means the app's frontend origins.
+   *
+   * @generated from field: optional string origin = 3;
+   */
+  origin?: string | undefined;
+
+  /**
+   * Narrow the endpoints the token may call. Unset means the app's frontend
+   * endpoints; it can never widen them.
+   *
+   * @generated from field: geo.v1.Endpoints allowed_endpoints = 4;
+   */
+  allowedEndpoints?: Endpoints | undefined;
+};
+
+/**
+ * Describes the message geo.v1.MintFrontendTokenRequest.
+ * Use `create(MintFrontendTokenRequestSchema)` to create a new message.
+ */
+export const MintFrontendTokenRequestSchema: GenMessage<MintFrontendTokenRequest> = /*@__PURE__*/
+  messageDesc(file_geo_v1_keys, 16);
+
+/**
+ * @generated from message geo.v1.MintFrontendTokenResponse
+ */
+export type MintFrontendTokenResponse = Message<"geo.v1.MintFrontendTokenResponse"> & {
+  /**
+   * The token (`geo_ft_…`), for `X-Geo-Key`. Only this response carries it.
+   *
+   * @generated from field: string frontend_token = 1;
+   */
+  frontendToken: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 2;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message geo.v1.MintFrontendTokenResponse.
+ * Use `create(MintFrontendTokenResponseSchema)` to create a new message.
+ */
+export const MintFrontendTokenResponseSchema: GenMessage<MintFrontendTokenResponse> = /*@__PURE__*/
+  messageDesc(file_geo_v1_keys, 17);
+
+/**
  * KeyType is which kind of key, by where it may be used.
  *
  * @generated from enum geo.v1.KeyType
@@ -579,7 +647,8 @@ export const CapModeSchema: GenEnum<CapMode> = /*@__PURE__*/
 
 /**
  * KeysService administers an app's API keys. Admin only (see OrgsService);
- * minting a key needs a recent sign-in.
+ * minting a key needs a recent sign-in. The exception is MintFrontendToken,
+ * which only an app's backend calls, with its `geo_sk_` key.
  *
  * Two key types, with separately customisable limits:
  *   - backend, `geo_sk_…`: a secret, sent only as `Authorization: Bearer
@@ -588,6 +657,9 @@ export const CapModeSchema: GenEnum<CapMode> = /*@__PURE__*/
  *   - frontend, `geo_pk_…`: publishable, sent as `X-Geo-Key: geo_pk_…`.
  *     Forward, Autocomplete and IpService.LookupMe only, from its listed
  *     origins or mobile app ids, limited per key and per visitor IP.
+ *   - frontend token, `geo_ft_…`: a 15-minute stand-in for a `geo_pk_` key,
+ *     minted per signed-in user by the app's backend (MintFrontendToken) and
+ *     sent the same way, as `X-Geo-Key: geo_ft_…`.
  *
  * An app holds at most two active keys per type, so a key is rotated by
  * creating its successor, deploying it, then revoking the old one.
@@ -644,6 +716,24 @@ export const KeysService: GenService<{
     methodKind: "unary";
     input: typeof RevokeKeyRequestSchema;
     output: typeof RevokeKeyResponseSchema;
+  },
+  /**
+   * MintFrontendToken mints a short-lived `geo_ft_` frontend token for one
+   * signed-in user of the app. Called by the app's backend with its secret
+   * key (`Authorization: Bearer geo_sk_…`), never by admins or browsers.
+   *
+   * The browser sends the token in `X-Geo-Key`, exactly like a `geo_pk_`
+   * key, and it gets the app's frontend key limits
+   * (AppSettings.frontend_key_defaults): the same endpoints, rates and caps,
+   * narrowed by the request. Its usage counts against the key that minted it.
+   * Tokens can't be listed or revoked; they expire.
+   *
+   * @generated from rpc geo.v1.KeysService.MintFrontendToken
+   */
+  mintFrontendToken: {
+    methodKind: "unary";
+    input: typeof MintFrontendTokenRequestSchema;
+    output: typeof MintFrontendTokenResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_geo_v1_keys, 0);

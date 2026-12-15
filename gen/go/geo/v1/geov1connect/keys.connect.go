@@ -43,6 +43,9 @@ const (
 	KeysServiceUpdateKeyProcedure = "/geo.v1.KeysService/UpdateKey"
 	// KeysServiceRevokeKeyProcedure is the fully-qualified name of the KeysService's RevokeKey RPC.
 	KeysServiceRevokeKeyProcedure = "/geo.v1.KeysService/RevokeKey"
+	// KeysServiceMintFrontendTokenProcedure is the fully-qualified name of the KeysService's
+	// MintFrontendToken RPC.
+	KeysServiceMintFrontendTokenProcedure = "/geo.v1.KeysService/MintFrontendToken"
 )
 
 // KeysServiceClient is a client for the geo.v1.KeysService service.
@@ -57,6 +60,16 @@ type KeysServiceClient interface {
 	UpdateKey(context.Context, *connect.Request[v1.UpdateKeyRequest]) (*connect.Response[v1.UpdateKeyResponse], error)
 	// RevokeKey revokes a key at once.
 	RevokeKey(context.Context, *connect.Request[v1.RevokeKeyRequest]) (*connect.Response[v1.RevokeKeyResponse], error)
+	// MintFrontendToken mints a short-lived `geo_ft_` frontend token for one
+	// signed-in user of the app. Called by the app's backend with its secret
+	// key (`Authorization: Bearer geo_sk_…`), never by admins or browsers.
+	//
+	// The browser sends the token in `X-Geo-Key`, exactly like a `geo_pk_`
+	// key, and it gets the app's frontend key limits
+	// (AppSettings.frontend_key_defaults): the same endpoints, rates and caps,
+	// narrowed by the request. Its usage counts against the key that minted it.
+	// Tokens can't be listed or revoked; they expire.
+	MintFrontendToken(context.Context, *connect.Request[v1.MintFrontendTokenRequest]) (*connect.Response[v1.MintFrontendTokenResponse], error)
 }
 
 // NewKeysServiceClient constructs a client for the geo.v1.KeysService service. By default, it uses
@@ -100,16 +113,23 @@ func NewKeysServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(keysServiceMethods.ByName("RevokeKey")),
 			connect.WithClientOptions(opts...),
 		),
+		mintFrontendToken: connect.NewClient[v1.MintFrontendTokenRequest, v1.MintFrontendTokenResponse](
+			httpClient,
+			baseURL+KeysServiceMintFrontendTokenProcedure,
+			connect.WithSchema(keysServiceMethods.ByName("MintFrontendToken")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // keysServiceClient implements KeysServiceClient.
 type keysServiceClient struct {
-	createKey *connect.Client[v1.CreateKeyRequest, v1.CreateKeyResponse]
-	getKey    *connect.Client[v1.GetKeyRequest, v1.GetKeyResponse]
-	listKeys  *connect.Client[v1.ListKeysRequest, v1.ListKeysResponse]
-	updateKey *connect.Client[v1.UpdateKeyRequest, v1.UpdateKeyResponse]
-	revokeKey *connect.Client[v1.RevokeKeyRequest, v1.RevokeKeyResponse]
+	createKey         *connect.Client[v1.CreateKeyRequest, v1.CreateKeyResponse]
+	getKey            *connect.Client[v1.GetKeyRequest, v1.GetKeyResponse]
+	listKeys          *connect.Client[v1.ListKeysRequest, v1.ListKeysResponse]
+	updateKey         *connect.Client[v1.UpdateKeyRequest, v1.UpdateKeyResponse]
+	revokeKey         *connect.Client[v1.RevokeKeyRequest, v1.RevokeKeyResponse]
+	mintFrontendToken *connect.Client[v1.MintFrontendTokenRequest, v1.MintFrontendTokenResponse]
 }
 
 // CreateKey calls geo.v1.KeysService.CreateKey.
@@ -137,6 +157,11 @@ func (c *keysServiceClient) RevokeKey(ctx context.Context, req *connect.Request[
 	return c.revokeKey.CallUnary(ctx, req)
 }
 
+// MintFrontendToken calls geo.v1.KeysService.MintFrontendToken.
+func (c *keysServiceClient) MintFrontendToken(ctx context.Context, req *connect.Request[v1.MintFrontendTokenRequest]) (*connect.Response[v1.MintFrontendTokenResponse], error) {
+	return c.mintFrontendToken.CallUnary(ctx, req)
+}
+
 // KeysServiceHandler is an implementation of the geo.v1.KeysService service.
 type KeysServiceHandler interface {
 	// CreateKey mints a key and returns it once.
@@ -149,6 +174,16 @@ type KeysServiceHandler interface {
 	UpdateKey(context.Context, *connect.Request[v1.UpdateKeyRequest]) (*connect.Response[v1.UpdateKeyResponse], error)
 	// RevokeKey revokes a key at once.
 	RevokeKey(context.Context, *connect.Request[v1.RevokeKeyRequest]) (*connect.Response[v1.RevokeKeyResponse], error)
+	// MintFrontendToken mints a short-lived `geo_ft_` frontend token for one
+	// signed-in user of the app. Called by the app's backend with its secret
+	// key (`Authorization: Bearer geo_sk_…`), never by admins or browsers.
+	//
+	// The browser sends the token in `X-Geo-Key`, exactly like a `geo_pk_`
+	// key, and it gets the app's frontend key limits
+	// (AppSettings.frontend_key_defaults): the same endpoints, rates and caps,
+	// narrowed by the request. Its usage counts against the key that minted it.
+	// Tokens can't be listed or revoked; they expire.
+	MintFrontendToken(context.Context, *connect.Request[v1.MintFrontendTokenRequest]) (*connect.Response[v1.MintFrontendTokenResponse], error)
 }
 
 // NewKeysServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -188,6 +223,12 @@ func NewKeysServiceHandler(svc KeysServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(keysServiceMethods.ByName("RevokeKey")),
 		connect.WithHandlerOptions(opts...),
 	)
+	keysServiceMintFrontendTokenHandler := connect.NewUnaryHandler(
+		KeysServiceMintFrontendTokenProcedure,
+		svc.MintFrontendToken,
+		connect.WithSchema(keysServiceMethods.ByName("MintFrontendToken")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/geo.v1.KeysService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case KeysServiceCreateKeyProcedure:
@@ -200,6 +241,8 @@ func NewKeysServiceHandler(svc KeysServiceHandler, opts ...connect.HandlerOption
 			keysServiceUpdateKeyHandler.ServeHTTP(w, r)
 		case KeysServiceRevokeKeyProcedure:
 			keysServiceRevokeKeyHandler.ServeHTTP(w, r)
+		case KeysServiceMintFrontendTokenProcedure:
+			keysServiceMintFrontendTokenHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -227,4 +270,8 @@ func (UnimplementedKeysServiceHandler) UpdateKey(context.Context, *connect.Reque
 
 func (UnimplementedKeysServiceHandler) RevokeKey(context.Context, *connect.Request[v1.RevokeKeyRequest]) (*connect.Response[v1.RevokeKeyResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("geo.v1.KeysService.RevokeKey is not implemented"))
+}
+
+func (UnimplementedKeysServiceHandler) MintFrontendToken(context.Context, *connect.Request[v1.MintFrontendTokenRequest]) (*connect.Response[v1.MintFrontendTokenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("geo.v1.KeysService.MintFrontendToken is not implemented"))
 }

@@ -34,7 +34,7 @@ a check that the generated Go and TypeScript are current all run on every PR
 | `IpService` | `geo_sk_` (all), `geo_pk_` (LookupMe) | Lookup, LookupMe, Batch (GeoLite2 City + ASN) |
 | `OrgsService` | admins | Orgs, members, invites |
 | `AppsService` | admins | Apps and their settings: forced country filter, per-key-type limit defaults |
-| `KeysService` | admins | `geo_sk_` / `geo_pk_` keys and their limits |
+| `KeysService` | admins; `geo_sk_` (MintFrontendToken) | `geo_sk_` / `geo_pk_` keys and their limits; 15-minute `geo_ft_` frontend tokens |
 | `AccountsService` | admins | GetMe, Geo's accounts, `geo_pat_` personal tokens |
 | `UsageService` | admins | Usage over time; a key's standing against its caps |
 | `MissesService` | admins | Queries that found nothing, for triage |
@@ -45,6 +45,10 @@ a check that the generated Go and TypeScript are current all run on every PR
 - Backend: `Authorization: Bearer geo_sk_…`. Refused with a browser `Origin`.
 - Frontend: `X-Geo-Key: geo_pk_…`. Limited to its origins or mobile app ids,
   and rate limited per key and per visitor IP.
+- Frontend token: `X-Geo-Key: geo_ft_…`, minted for one signed-in user by
+  the app's backend (`KeysService.MintFrontendToken`, with its `geo_sk_`
+  key), at most 15 minutes. Same limits as the app's frontend keys, narrowed
+  by the mint request.
 - People: an SSO session or `Authorization: Bearer geo_pat_…`; admin services
   only. Never a `geo_sk_` / `geo_pk_` key.
 
@@ -116,7 +120,9 @@ RPCs and services; new oneof members; comments; `[deprecated = true]`.
 - No response (or anything it embeds) has a field named `token`,
   `api_key_secret` or `password`. Secrets shown once at creation are allowed
   only on their creating response: `CreateKeyResponse.key` and
-  `CreatePersonalTokenResponse.secret`. A new one goes in the test and here.
+  `CreatePersonalTokenResponse.secret` and
+  `MintFrontendTokenResponse.frontend_token` (never `token`: that name is
+  refused on every response). A new one goes in the test and here.
 - The service count (10): update it when adding a service.
 
 **Privacy.** Queries are personal data. Nothing in the contract may require

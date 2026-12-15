@@ -32,6 +32,14 @@ enum UsageGroupBy {
   USAGE_GROUP_BY_KEY = 2;
   USAGE_GROUP_BY_ENDPOINT = 3;
   USAGE_GROUP_BY_SERVED_FROM = 4;
+  // The browser origin (frontend keys and tokens).
+  USAGE_GROUP_BY_ORIGIN = 5;
+  // The engine that answered (UsageRow.engine).
+  USAGE_GROUP_BY_ENGINE = 6;
+  USAGE_GROUP_BY_KEY_TYPE = 7;
+  // The visitor's network, cut to /24 (IPv4) or /48 (IPv6); frontend keys
+  // and tokens only.
+  USAGE_GROUP_BY_NETWORK = 8;
 }
 
 // UsageRow is the counts for one bucket and group.
@@ -49,6 +57,20 @@ message UsageRow {
   int64 refused = 7;
   // Lookups that found nothing.
   int64 misses = 8;
+  string origin = 9;
+  // The data that answered, for lookups an engine or override answered.
+  Source engine = 10;
+  KeyType key_type = 11;
+  // e.g. "203.0.113.0/24".
+  string network = 12;
+  // Autocomplete searches, counted by session id: a whole search, not each
+  // keystroke.
+  int64 sessions = 13;
+  // Server-time histogram: latency_buckets[i] counts lookups that took less
+  // than GetUsageResponse.latency_bucket_bounds_ms[i] (and at least the
+  // bound before it); the last entry counts the rest. Counts sum exactly
+  // across rows and buckets, so percentiles can be computed at any rollup.
+  repeated int64 latency_buckets = 14;
 }
 
 message GetUsageRequest {
@@ -65,6 +87,10 @@ message GetUsageRequest {
 
 message GetUsageResponse {
   repeated UsageRow rows = 1;
+  // Upper bounds, in milliseconds and ascending, of
+  // UsageRow.latency_buckets; there is one more bucket than bounds. Fixed by
+  // geo-api, e.g. [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000].
+  repeated double latency_bucket_bounds_ms = 2;
 }
 
 // CapStatus is a key's standing against one cap.

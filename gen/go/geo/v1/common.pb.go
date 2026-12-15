@@ -363,7 +363,7 @@ const (
 	ActorKind_ACTOR_KIND_ADMIN_TOKEN ActorKind = 1
 	// A person: an SSO session or a `geo_pat_` personal token.
 	ActorKind_ACTOR_KIND_ACCOUNT ActorKind = 2
-	// A `geo_sk_` or `geo_pk_` key.
+	// A `geo_sk_` or `geo_pk_` key, or a `geo_ft_` frontend token.
 	ActorKind_ACTOR_KIND_KEY ActorKind = 3
 	// Geo itself: a background job.
 	ActorKind_ACTOR_KIND_SYSTEM ActorKind = 4
