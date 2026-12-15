@@ -105,6 +105,12 @@ enum Source {
   SOURCE_HERE = 5;
   // A self-hosted Nominatim (stage 2, APL-743): street-level accuracy.
   SOURCE_NOMINATIM = 6;
+  // DB-IP Lite (IP lookups): the no-signup alternative to GeoLite2, CC BY
+  // 4.0. Same file format, at the same paths in geo-api.
+  SOURCE_DBIP = 7;
+  // Cloudflare's visitor location headers (IpService.LookupMe through the
+  // edge): Cloudflare placed the visitor finer than a country.
+  SOURCE_CLOUDFLARE = 8;
 }
 
 // ServedFrom is where geo-api found an answer: the lookup path's layers.
