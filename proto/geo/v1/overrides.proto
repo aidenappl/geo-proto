@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// OverridesService manages hand-made answers that win over every engine and
+// cache: an app's own (for its keys) or global ones (platform admins only,
+// for every app). An override answers a normalised query exactly. Admin
+// only (see OrgsService); developers and up.
+service OverridesService {
+  // CreateOverride adds an override. It takes effect at once and clears any
+  // cached answer to the query.
+  rpc CreateOverride(CreateOverrideRequest) returns (CreateOverrideResponse);
+  // ListOverrides lists an app's overrides, or the global ones.
+  rpc ListOverrides(ListOverridesRequest) returns (ListOverridesResponse);
+  // UpdateOverride changes an override's answer.
+  rpc UpdateOverride(UpdateOverrideRequest) returns (UpdateOverrideResponse);
+  // DeleteOverride removes an override.
+  rpc DeleteOverride(DeleteOverrideRequest) returns (DeleteOverrideResponse);
+}
+
+// Override is a fixed answer to one query. Exactly one answer is set.
+message Override {
+  string id = 1;
+  // Empty for a global override.
+  string app_id = 2;
+  // The query as typed; matched normalised.
+  string query = 3;
+  // Applies only to lookups with this country filter; empty means any.
+  repeated string countries = 4;
+  oneof answer {
+    // Answer with this place. Its source is SOURCE_OVERRIDE.
+    Place place = 10;
+    // Answer with no results and this classification instead, e.g. "remote"
+    // for "Remote, US" (see LookupInfo.classification).
+    string classification = 11;
+  }
+  // Why it exists.
+  string note = 5;
+  Actor created_by = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message CreateOverrideRequest {
+  // The override to create; id and the timestamps are ignored. An empty
+  // app_id makes it global.
+  Override override = 1;
+}
+
+message CreateOverrideResponse {
+  Override override = 1;
+}
+
+message ListOverridesRequest {
+  // The app's id; empty lists the global overrides.
+  string app = 1;
+  // A substring of the query.
+  string query = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListOverridesResponse {
+  repeated Override overrides = 1;
+  string next_page_token = 2;
+}
+
+message UpdateOverrideRequest {
+  // The override's id.
+  string override_id = 1;
+  // Replaces the answer; unset leaves it unchanged.
+  oneof answer {
+    Place place = 10;
+    string classification = 11;
+  }
+  // Unset leaves it unchanged.
+  optional string note = 2;
+}
+
+message UpdateOverrideResponse {
+  Override override = 1;
+}
+
+message DeleteOverrideRequest {
+  string override_id = 1;
+}
+
+message DeleteOverrideResponse {}

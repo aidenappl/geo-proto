@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// MissesService lists queries that found nothing (or only low-confidence
+// results), so an admin can fix them with an override. Queries are kept
+// normalised (case folded, whitespace collapsed), grouped and counted, for 90
+// days, never with who asked. Admin only (see OrgsService); developers and
+// up.
+service MissesService {
+  // ListMisses lists an app's misses, most frequent first.
+  rpc ListMisses(ListMissesRequest) returns (ListMissesResponse);
+  // ResolveMiss marks a miss handled (usually after adding an override) or
+  // ignored, which hides it until it is seen again.
+  rpc ResolveMiss(ResolveMissRequest) returns (ResolveMissResponse);
+}
+
+// MissStatus is where a miss is in triage.
+enum MissStatus {
+  MISS_STATUS_UNSPECIFIED = 0;
+  MISS_STATUS_OPEN = 1;
+  // An override now answers it.
+  MISS_STATUS_RESOLVED = 2;
+  MISS_STATUS_IGNORED = 3;
+}
+
+// Miss is one normalised query that found nothing.
+message Miss {
+  string id = 1;
+  string app_id = 2;
+  // The normalised query.
+  string query = 3;
+  // The country filter it was looked up with, if any.
+  repeated string countries = 4;
+  int64 count = 5;
+  MissStatus status = 6;
+  google.protobuf.Timestamp first_seen_at = 7;
+  google.protobuf.Timestamp last_seen_at = 8;
+  // The override that resolved it.
+  string override_id = 9;
+}
+
+message ListMissesRequest {
+  // The app's id.
+  string app = 1;
+  // Unspecified means open.
+  MissStatus status = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListMissesResponse {
+  repeated Miss misses = 1;
+  string next_page_token = 2;
+}
+
+message ResolveMissRequest {
+  // The miss's id.
+  string miss = 1;
+  // MISS_STATUS_RESOLVED, MISS_STATUS_IGNORED or MISS_STATUS_OPEN (reopen).
+  MissStatus status = 2;
+  // The override that answers it now, for MISS_STATUS_RESOLVED.
+  string override_id = 3;
+}
+
+message ResolveMissResponse {
+  Miss miss = 1;
+}

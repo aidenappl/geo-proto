@@ -1,0 +1,26 @@
+{
+  "name": "@aidenappl/geo-proto",
+  "version": "0.0.0",
+  "description": "Geo wire contract (geo.v1): generated TypeScript for protobuf-es v2 and connect-es v2",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aidenappl/geo-proto.git"
+  },
+  "files": [
+    "gen/ts"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@bufbuild/protobuf": "^2.17.0"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "typescript": "7.0.2"
+  }
+}

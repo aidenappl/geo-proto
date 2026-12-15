@@ -1,0 +1,184 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// Shared types: the one normalized result every engine answers with, and the
+// enums several services use.
+//
+// Every enum's zero value is UNSPECIFIED and means "not set". In geo-api's
+// REST API the same values are lowercase strings: the value without its
+// prefix (MATCH_LEVEL_LOCALITY is "locality"). Values are added, never
+// removed or renumbered; clients must handle values they don't know.
+
+// LatLng is a WGS 84 position in decimal degrees.
+message LatLng {
+  double lat = 1;
+  double lng = 2;
+}
+
+// BoundingBox is the area a result covers.
+message BoundingBox {
+  // South-west corner.
+  LatLng min = 1;
+  // North-east corner.
+  LatLng max = 2;
+}
+
+// AddressComponents is a result's address, split into parts. Any part may be
+// empty: a locality has no street, an ocean no country.
+message AddressComponents {
+  string house_number = 1;
+  string street = 2;
+  // City, town or village.
+  string locality = 3;
+  string county = 4;
+  // State or province, e.g. "Colorado".
+  string region = 5;
+  // ISO 3166-2 subdivision code without the country, e.g. "CO".
+  string region_code = 6;
+  string postcode = 7;
+  string country = 8;
+  // ISO 3166-1 alpha-2, upper case, e.g. "US".
+  string country_code = 9;
+}
+
+// Place is one result: the same shape from every engine, cache layer and
+// override, so a client never knows or cares which answered.
+message Place {
+  // A display line, e.g. "Boulder, CO 80302, United States".
+  string label = 1;
+  AddressComponents components = 2;
+  LatLng position = 3;
+  // Unset for a point (an address).
+  BoundingBox bbox = 4;
+  // How precise the result is.
+  MatchLevel match_level = 5;
+  // 0-1: how sure Geo is that this is what was asked for.
+  double confidence = 6;
+  // Which data answered.
+  Source source = 7;
+  // The version of that data, e.g. "photon-2026-12-14". Changes when the
+  // data is swapped; a stored result can be re-checked against it.
+  string data_version = 8;
+  // The licence notice the data needs shown with it, e.g.
+  // "© OpenStreetMap contributors (ODbL)". Show it when you show the result.
+  string attribution = 9;
+  // An id for the place within its source, e.g. "osm:way:123" (stable
+  // across lookups of one data_version only).
+  string id = 10;
+}
+
+// MatchLevel is how precise a result is, coarse to fine.
+enum MatchLevel {
+  MATCH_LEVEL_UNSPECIFIED = 0;
+  MATCH_LEVEL_COUNTRY = 1;
+  MATCH_LEVEL_REGION = 2;
+  MATCH_LEVEL_COUNTY = 3;
+  MATCH_LEVEL_LOCALITY = 4;
+  MATCH_LEVEL_POSTCODE = 5;
+  // A neighbourhood or district inside a locality.
+  MATCH_LEVEL_DISTRICT = 6;
+  MATCH_LEVEL_STREET = 7;
+  // A house number on a street.
+  MATCH_LEVEL_ADDRESS = 8;
+  // A named point of interest: a venue, park or building.
+  MATCH_LEVEL_POI = 9;
+}
+
+// Source is the data a result came from.
+enum Source {
+  SOURCE_UNSPECIFIED = 0;
+  // Photon over OpenStreetMap.
+  SOURCE_PHOTON = 1;
+  // Geo's in-memory place list: admin boundaries and postcodes.
+  SOURCE_PLACES = 2;
+  // An admin's override (OverridesService).
+  SOURCE_OVERRIDE = 3;
+  // MaxMind GeoLite2 (IP lookups).
+  SOURCE_GEOLITE2 = 4;
+}
+
+// ServedFrom is where geo-api found an answer: the lookup path's layers.
+enum ServedFrom {
+  SERVED_FROM_UNSPECIFIED = 0;
+  // The in-process cache.
+  SERVED_FROM_L1 = 1;
+  // The shared cache in the database.
+  SERVED_FROM_L2 = 2;
+  SERVED_FROM_OVERRIDE = 3;
+  // An engine (the place list or Photon) answered it now.
+  SERVED_FROM_ENGINE = 4;
+  // Nothing matched (possibly a cached negative).
+  SERVED_FROM_MISS = 5;
+  // The lookup failed (an engine error or timeout).
+  SERVED_FROM_ERROR = 6;
+}
+
+// LookupInfo describes how one lookup was answered.
+message LookupInfo {
+  ServedFrom served_from = 1;
+  // Server time, from request to answer.
+  google.protobuf.Duration took = 2;
+  // Set when an override classified the query instead of placing it, e.g.
+  // "remote" for "Remote, US". No results come with a classification.
+  string classification = 3;
+}
+
+// Endpoint is a lookup a key may call, as keys, limits and usage name it.
+enum Endpoint {
+  ENDPOINT_UNSPECIFIED = 0;
+  ENDPOINT_FORWARD = 1;
+  ENDPOINT_STRUCTURED = 2;
+  ENDPOINT_REVERSE = 3;
+  ENDPOINT_AUTOCOMPLETE = 4;
+  // GeocodeService.Batch and StreamBatch.
+  ENDPOINT_BATCH = 5;
+  ENDPOINT_IP_LOOKUP = 6;
+  ENDPOINT_IP_ME = 7;
+  ENDPOINT_IP_BATCH = 8;
+}
+
+// OrgRole is an account's role in one org. Each includes the ones below it.
+// Platform admins are a flag on the account, not a role.
+enum OrgRole {
+  ORG_ROLE_UNSPECIFIED = 0;
+  // Read everything in the org: apps, keys (never their secrets), usage.
+  ORG_ROLE_VIEWER = 1;
+  // + manage apps, keys, misses and overrides.
+  ORG_ROLE_DEVELOPER = 2;
+  // + manage members and invites.
+  ORG_ROLE_ADMIN = 3;
+  // + grant and remove owner. An org keeps at least one.
+  ORG_ROLE_OWNER = 4;
+}
+
+// ActorKind is what kind of credential acted.
+enum ActorKind {
+  ACTOR_KIND_UNSPECIFIED = 0;
+  // The bootstrap GEO_ADMIN_TOKEN.
+  ACTOR_KIND_ADMIN_TOKEN = 1;
+  // A person: an SSO session or a `geo_pat_` personal token.
+  ACTOR_KIND_ACCOUNT = 2;
+  // A `geo_sk_` or `geo_pk_` key, or a `geo_ft_` frontend token.
+  ACTOR_KIND_KEY = 3;
+  // Geo itself: a background job.
+  ACTOR_KIND_SYSTEM = 4;
+}
+
+// Actor is who did something, as the audit log records it.
+message Actor {
+  ActorKind kind = 1;
+  // The account's or key's id, or the job's name.
+  string id = 2;
+}
+
+// TimeRange is a span of time.
+message TimeRange {
+  // Inclusive.
+  google.protobuf.Timestamp from = 1;
+  // Exclusive.
+  google.protobuf.Timestamp to = 2;
+}

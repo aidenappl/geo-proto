@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// OrgsService administers tenants (orgs), their members and invites. Admin
+// only: an SSO session or a `geo_pat_` personal token (`Authorization:
+// Bearer geo_pat_…`), or the bootstrap admin token; never a `geo_sk_` or
+// `geo_pk_` key or `geo_ft_` token. A row outside the caller's orgs answers NotFound.
+service OrgsService {
+  // CreateOrg creates an org. Platform admins only.
+  rpc CreateOrg(CreateOrgRequest) returns (CreateOrgResponse);
+  // GetOrg returns one org.
+  rpc GetOrg(GetOrgRequest) returns (GetOrgResponse);
+  // ListOrgs lists the orgs the caller may see.
+  rpc ListOrgs(ListOrgsRequest) returns (ListOrgsResponse);
+  // UpdateOrg renames an org.
+  rpc UpdateOrg(UpdateOrgRequest) returns (UpdateOrgResponse);
+  // ListMembers lists an org's members and their roles.
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse);
+  // SetMember adds an account to an org or changes its role. Granting or
+  // removing owner needs the owner role; this needs a recent sign-in.
+  rpc SetMember(SetMemberRequest) returns (SetMemberResponse);
+  // RemoveMember removes an account from an org. An org keeps an owner.
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+  // CreateInvite invites an email to an org with a role. It is accepted when
+  // someone with that email signs in.
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+  // ListInvites lists an org's invites.
+  rpc ListInvites(ListInvitesRequest) returns (ListInvitesResponse);
+  // RevokeInvite withdraws an invite that has not been accepted.
+  rpc RevokeInvite(RevokeInviteRequest) returns (RevokeInviteResponse);
+}
+
+// Org is a tenant: it owns apps, keys, members, usage and overrides.
+message Org {
+  string id = 1;
+  // URL-safe and unique, e.g. "trailblaze".
+  string slug = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// Member is an account's role in an org.
+message Member {
+  string account_id = 1;
+  string email = 2;
+  string name = 3;
+  OrgRole role = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// Invite asks whoever signs in with email to join an org with role.
+message Invite {
+  string id = 1;
+  string org_id = 2;
+  string email = 3;
+  OrgRole role = 4;
+  Actor invited_by = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Timestamp accepted_at = 7;
+  google.protobuf.Timestamp revoked_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message CreateOrgRequest {
+  string slug = 1;
+  string name = 2;
+}
+
+message CreateOrgResponse {
+  Org org = 1;
+}
+
+message GetOrgRequest {
+  // The org's id or slug.
+  string org = 1;
+}
+
+message GetOrgResponse {
+  Org org = 1;
+}
+
+message ListOrgsRequest {
+  // At most 100; 0 means the server default.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListOrgsResponse {
+  repeated Org orgs = 1;
+  string next_page_token = 2;
+}
+
+message UpdateOrgRequest {
+  // The org's id or slug.
+  string org = 1;
+  // Unset leaves it unchanged.
+  optional string name = 2;
+}
+
+message UpdateOrgResponse {
+  Org org = 1;
+}
+
+message ListMembersRequest {
+  string org = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListMembersResponse {
+  repeated Member members = 1;
+  string next_page_token = 2;
+}
+
+message SetMemberRequest {
+  string org = 1;
+  // The account's id. Org admins name existing members only; anyone else is
+  // invited.
+  string account = 2;
+  OrgRole role = 3;
+}
+
+message SetMemberResponse {
+  Member member = 1;
+}
+
+message RemoveMemberRequest {
+  string org = 1;
+  string account = 2;
+}
+
+message RemoveMemberResponse {}
+
+message CreateInviteRequest {
+  string org = 1;
+  string email = 2;
+  OrgRole role = 3;
+  // Whole days; 0 means the server default.
+  int32 expires_in_days = 4;
+}
+
+message CreateInviteResponse {
+  Invite invite = 1;
+}
+
+message ListInvitesRequest {
+  string org = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListInvitesResponse {
+  repeated Invite invites = 1;
+  string next_page_token = 2;
+}
+
+message RevokeInviteRequest {
+  string org = 1;
+  // The invite's id.
+  string invite = 2;
+}
+
+message RevokeInviteResponse {
+  Invite invite = 1;
+}

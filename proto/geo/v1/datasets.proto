@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// DatasetsService reports the data Geo answers from (the OpenStreetMap
+// extract behind Photon, the place list, GeoLite2) and swaps in new
+// versions. Reading is open to every admin caller; refreshing is platform
+// admins only and needs a recent sign-in.
+service DatasetsService {
+  // ListDatasets lists each dataset with its live version and any version
+  // being prepared.
+  rpc ListDatasets(ListDatasetsRequest) returns (ListDatasetsResponse);
+  // RefreshDataset starts fetching and preparing a dataset's newest version.
+  // It goes live (and data_version changes) only once it is ready; the old
+  // version keeps answering until then.
+  rpc RefreshDataset(RefreshDatasetRequest) returns (RefreshDatasetResponse);
+}
+
+// DatasetState is where a dataset version is.
+enum DatasetState {
+  DATASET_STATE_UNSPECIFIED = 0;
+  // Downloading or importing.
+  DATASET_STATE_PREPARING = 1;
+  // Answering lookups.
+  DATASET_STATE_LIVE = 2;
+  // Replaced by a newer version.
+  DATASET_STATE_RETIRED = 3;
+  DATASET_STATE_FAILED = 4;
+}
+
+// DatasetVersion is one version of a dataset.
+message DatasetVersion {
+  // What results carry as data_version.
+  string version = 1;
+  DatasetState state = 2;
+  // When the upstream data was published.
+  google.protobuf.Timestamp published_at = 3;
+  google.protobuf.Timestamp live_at = 4;
+  int64 size_bytes = 5;
+  // Why it failed, for DATASET_STATE_FAILED.
+  string error = 6;
+}
+
+// Dataset is one source of data.
+message Dataset {
+  Source source = 1;
+  // e.g. "OpenStreetMap planet via Photon".
+  string name = 2;
+  // What results from it carry as attribution.
+  string attribution = 3;
+  DatasetVersion live = 4;
+  // Unset when nothing is being prepared.
+  DatasetVersion preparing = 5;
+}
+
+message ListDatasetsRequest {}
+
+message ListDatasetsResponse {
+  repeated Dataset datasets = 1;
+}
+
+message RefreshDatasetRequest {
+  Source source = 1;
+}
+
+message RefreshDatasetResponse {
+  Dataset dataset = 1;
+}
