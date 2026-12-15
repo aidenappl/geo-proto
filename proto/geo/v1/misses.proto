@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package geo.v1;
 
+import "geo/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
 // MissesService lists queries that found nothing (or only low-confidence
@@ -40,6 +41,11 @@ message Miss {
   google.protobuf.Timestamp last_seen_at = 8;
   // The override that resolved it.
   string override_id = 9;
+  // The lookup it missed on: forward, structured, reverse or autocomplete.
+  Endpoint endpoint = 10;
+  // The lookup found results, but none Geo was sure of (low confidence),
+  // rather than nothing.
+  bool soft = 11;
 }
 
 message ListMissesRequest {
@@ -47,6 +53,8 @@ message ListMissesRequest {
   string app = 1;
   // Unspecified means open.
   MissStatus status = 2;
+  // Only misses on this endpoint; unspecified means every endpoint.
+  Endpoint endpoint = 5;
   int32 page_size = 3;
   string page_token = 4;
 }

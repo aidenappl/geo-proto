@@ -90,7 +90,12 @@ type Miss struct {
 	FirstSeenAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=first_seen_at,json=firstSeenAt,proto3" json:"first_seen_at,omitempty"`
 	LastSeenAt  *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=last_seen_at,json=lastSeenAt,proto3" json:"last_seen_at,omitempty"`
 	// The override that resolved it.
-	OverrideId    string `protobuf:"bytes,9,opt,name=override_id,json=overrideId,proto3" json:"override_id,omitempty"`
+	OverrideId string `protobuf:"bytes,9,opt,name=override_id,json=overrideId,proto3" json:"override_id,omitempty"`
+	// The lookup it missed on: forward, structured, reverse or autocomplete.
+	Endpoint Endpoint `protobuf:"varint,10,opt,name=endpoint,proto3,enum=geo.v1.Endpoint" json:"endpoint,omitempty"`
+	// The lookup found results, but none Geo was sure of (low confidence),
+	// rather than nothing.
+	Soft          bool `protobuf:"varint,11,opt,name=soft,proto3" json:"soft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -188,14 +193,30 @@ func (x *Miss) GetOverrideId() string {
 	return ""
 }
 
+func (x *Miss) GetEndpoint() Endpoint {
+	if x != nil {
+		return x.Endpoint
+	}
+	return Endpoint_ENDPOINT_UNSPECIFIED
+}
+
+func (x *Miss) GetSoft() bool {
+	if x != nil {
+		return x.Soft
+	}
+	return false
+}
+
 type ListMissesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The app's id.
 	App string `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
 	// Unspecified means open.
-	Status        MissStatus `protobuf:"varint,2,opt,name=status,proto3,enum=geo.v1.MissStatus" json:"status,omitempty"`
-	PageSize      int32      `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string     `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Status MissStatus `protobuf:"varint,2,opt,name=status,proto3,enum=geo.v1.MissStatus" json:"status,omitempty"`
+	// Only misses on this endpoint; unspecified means every endpoint.
+	Endpoint      Endpoint `protobuf:"varint,5,opt,name=endpoint,proto3,enum=geo.v1.Endpoint" json:"endpoint,omitempty"`
+	PageSize      int32    `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string   `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -242,6 +263,13 @@ func (x *ListMissesRequest) GetStatus() MissStatus {
 		return x.Status
 	}
 	return MissStatus_MISS_STATUS_UNSPECIFIED
+}
+
+func (x *ListMissesRequest) GetEndpoint() Endpoint {
+	if x != nil {
+		return x.Endpoint
+	}
+	return Endpoint_ENDPOINT_UNSPECIFIED
 }
 
 func (x *ListMissesRequest) GetPageSize() int32 {
@@ -421,7 +449,7 @@ var File_geo_v1_misses_proto protoreflect.FileDescriptor
 
 const file_geo_v1_misses_proto_rawDesc = "" +
 	"\n" +
-	"\x13geo/v1/misses.proto\x12\x06geo.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x02\n" +
+	"\x13geo/v1/misses.proto\x12\x06geo.v1\x1a\x13geo/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x84\x03\n" +
 	"\x04Miss\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
 	"\x06app_id\x18\x02 \x01(\tR\x05appId\x12\x14\n" +
@@ -433,10 +461,14 @@ const file_geo_v1_misses_proto_rawDesc = "" +
 	"\flast_seen_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"lastSeenAt\x12\x1f\n" +
 	"\voverride_id\x18\t \x01(\tR\n" +
-	"overrideId\"\x8d\x01\n" +
+	"overrideId\x12,\n" +
+	"\bendpoint\x18\n" +
+	" \x01(\x0e2\x10.geo.v1.EndpointR\bendpoint\x12\x12\n" +
+	"\x04soft\x18\v \x01(\bR\x04soft\"\xbb\x01\n" +
 	"\x11ListMissesRequest\x12\x10\n" +
 	"\x03app\x18\x01 \x01(\tR\x03app\x12*\n" +
-	"\x06status\x18\x02 \x01(\x0e2\x12.geo.v1.MissStatusR\x06status\x12\x1b\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x12.geo.v1.MissStatusR\x06status\x12,\n" +
+	"\bendpoint\x18\x05 \x01(\x0e2\x10.geo.v1.EndpointR\bendpoint\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x04 \x01(\tR\tpageToken\"b\n" +
@@ -485,24 +517,27 @@ var file_geo_v1_misses_proto_goTypes = []any{
 	(*ResolveMissRequest)(nil),    // 4: geo.v1.ResolveMissRequest
 	(*ResolveMissResponse)(nil),   // 5: geo.v1.ResolveMissResponse
 	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
+	(Endpoint)(0),                 // 7: geo.v1.Endpoint
 }
 var file_geo_v1_misses_proto_depIdxs = []int32{
-	0, // 0: geo.v1.Miss.status:type_name -> geo.v1.MissStatus
-	6, // 1: geo.v1.Miss.first_seen_at:type_name -> google.protobuf.Timestamp
-	6, // 2: geo.v1.Miss.last_seen_at:type_name -> google.protobuf.Timestamp
-	0, // 3: geo.v1.ListMissesRequest.status:type_name -> geo.v1.MissStatus
-	1, // 4: geo.v1.ListMissesResponse.misses:type_name -> geo.v1.Miss
-	0, // 5: geo.v1.ResolveMissRequest.status:type_name -> geo.v1.MissStatus
-	1, // 6: geo.v1.ResolveMissResponse.miss:type_name -> geo.v1.Miss
-	2, // 7: geo.v1.MissesService.ListMisses:input_type -> geo.v1.ListMissesRequest
-	4, // 8: geo.v1.MissesService.ResolveMiss:input_type -> geo.v1.ResolveMissRequest
-	3, // 9: geo.v1.MissesService.ListMisses:output_type -> geo.v1.ListMissesResponse
-	5, // 10: geo.v1.MissesService.ResolveMiss:output_type -> geo.v1.ResolveMissResponse
-	9, // [9:11] is the sub-list for method output_type
-	7, // [7:9] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	0,  // 0: geo.v1.Miss.status:type_name -> geo.v1.MissStatus
+	6,  // 1: geo.v1.Miss.first_seen_at:type_name -> google.protobuf.Timestamp
+	6,  // 2: geo.v1.Miss.last_seen_at:type_name -> google.protobuf.Timestamp
+	7,  // 3: geo.v1.Miss.endpoint:type_name -> geo.v1.Endpoint
+	0,  // 4: geo.v1.ListMissesRequest.status:type_name -> geo.v1.MissStatus
+	7,  // 5: geo.v1.ListMissesRequest.endpoint:type_name -> geo.v1.Endpoint
+	1,  // 6: geo.v1.ListMissesResponse.misses:type_name -> geo.v1.Miss
+	0,  // 7: geo.v1.ResolveMissRequest.status:type_name -> geo.v1.MissStatus
+	1,  // 8: geo.v1.ResolveMissResponse.miss:type_name -> geo.v1.Miss
+	2,  // 9: geo.v1.MissesService.ListMisses:input_type -> geo.v1.ListMissesRequest
+	4,  // 10: geo.v1.MissesService.ResolveMiss:input_type -> geo.v1.ResolveMissRequest
+	3,  // 11: geo.v1.MissesService.ListMisses:output_type -> geo.v1.ListMissesResponse
+	5,  // 12: geo.v1.MissesService.ResolveMiss:output_type -> geo.v1.ResolveMissResponse
+	11, // [11:13] is the sub-list for method output_type
+	9,  // [9:11] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_geo_v1_misses_proto_init() }
@@ -510,6 +545,7 @@ func file_geo_v1_misses_proto_init() {
 	if File_geo_v1_misses_proto != nil {
 		return
 	}
+	file_geo_v1_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

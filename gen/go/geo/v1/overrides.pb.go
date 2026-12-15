@@ -26,8 +26,12 @@ const (
 type Override struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// Empty for a global override.
+	// The app it applies to. At most one of app_id and org_id is set; neither
+	// makes it global (platform admins only).
 	AppId string `protobuf:"bytes,2,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	// The org whose every app it applies to (APL-735). An app's own override
+	// wins over its org's, and an org's over a global one.
+	OrgId string `protobuf:"bytes,12,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
 	// The query as typed; matched normalised.
 	Query string `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
 	// Applies only to lookups with this country filter; empty means any.
@@ -86,6 +90,13 @@ func (x *Override) GetId() string {
 func (x *Override) GetAppId() string {
 	if x != nil {
 		return x.AppId
+	}
+	return ""
+}
+
+func (x *Override) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
 	}
 	return ""
 }
@@ -178,8 +189,8 @@ func (*Override_Classification) isOverride_Answer() {}
 
 type CreateOverrideRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The override to create; id and the timestamps are ignored. An empty
-	// app_id makes it global.
+	// The override to create; id and the timestamps are ignored. Neither
+	// app_id nor org_id makes it global.
 	Override      *Override `protobuf:"bytes,1,opt,name=override,proto3" json:"override,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -268,8 +279,11 @@ func (x *CreateOverrideResponse) GetOverride() *Override {
 
 type ListOverridesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The app's id; empty lists the global overrides.
+	// The app's id; empty lists the org's overrides when org is set, else the
+	// global ones.
 	App string `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
+	// The org's id or slug, to list its org-wide overrides (app empty).
+	Org string `protobuf:"bytes,5,opt,name=org,proto3" json:"org,omitempty"`
 	// A substring of the query.
 	Query         string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
 	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -311,6 +325,13 @@ func (*ListOverridesRequest) Descriptor() ([]byte, []int) {
 func (x *ListOverridesRequest) GetApp() string {
 	if x != nil {
 		return x.App
+	}
+	return ""
+}
+
+func (x *ListOverridesRequest) GetOrg() string {
+	if x != nil {
+		return x.Org
 	}
 	return ""
 }
@@ -618,10 +639,11 @@ var File_geo_v1_overrides_proto protoreflect.FileDescriptor
 
 const file_geo_v1_overrides_proto_rawDesc = "" +
 	"\n" +
-	"\x16geo/v1/overrides.proto\x12\x06geo.v1\x1a\x13geo/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf8\x02\n" +
+	"\x16geo/v1/overrides.proto\x12\x06geo.v1\x1a\x13geo/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8f\x03\n" +
 	"\bOverride\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
-	"\x06app_id\x18\x02 \x01(\tR\x05appId\x12\x14\n" +
+	"\x06app_id\x18\x02 \x01(\tR\x05appId\x12\x15\n" +
+	"\x06org_id\x18\f \x01(\tR\x05orgId\x12\x14\n" +
 	"\x05query\x18\x03 \x01(\tR\x05query\x12\x1c\n" +
 	"\tcountries\x18\x04 \x03(\tR\tcountries\x12%\n" +
 	"\x05place\x18\n" +
@@ -638,9 +660,10 @@ const file_geo_v1_overrides_proto_rawDesc = "" +
 	"\x15CreateOverrideRequest\x12,\n" +
 	"\boverride\x18\x01 \x01(\v2\x10.geo.v1.OverrideR\boverride\"F\n" +
 	"\x16CreateOverrideResponse\x12,\n" +
-	"\boverride\x18\x01 \x01(\v2\x10.geo.v1.OverrideR\boverride\"z\n" +
+	"\boverride\x18\x01 \x01(\v2\x10.geo.v1.OverrideR\boverride\"\x8c\x01\n" +
 	"\x14ListOverridesRequest\x12\x10\n" +
-	"\x03app\x18\x01 \x01(\tR\x03app\x12\x14\n" +
+	"\x03app\x18\x01 \x01(\tR\x03app\x12\x10\n" +
+	"\x03org\x18\x05 \x01(\tR\x03org\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +

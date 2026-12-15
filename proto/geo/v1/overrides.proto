@@ -24,8 +24,12 @@ service OverridesService {
 // Override is a fixed answer to one query. Exactly one answer is set.
 message Override {
   string id = 1;
-  // Empty for a global override.
+  // The app it applies to. At most one of app_id and org_id is set; neither
+  // makes it global (platform admins only).
   string app_id = 2;
+  // The org whose every app it applies to (APL-735). An app's own override
+  // wins over its org's, and an org's over a global one.
+  string org_id = 12;
   // The query as typed; matched normalised.
   string query = 3;
   // Applies only to lookups with this country filter; empty means any.
@@ -45,8 +49,8 @@ message Override {
 }
 
 message CreateOverrideRequest {
-  // The override to create; id and the timestamps are ignored. An empty
-  // app_id makes it global.
+  // The override to create; id and the timestamps are ignored. Neither
+  // app_id nor org_id makes it global.
   Override override = 1;
 }
 
@@ -55,8 +59,11 @@ message CreateOverrideResponse {
 }
 
 message ListOverridesRequest {
-  // The app's id; empty lists the global overrides.
+  // The app's id; empty lists the org's overrides when org is set, else the
+  // global ones.
   string app = 1;
+  // The org's id or slug, to list its org-wide overrides (app empty).
+  string org = 5;
   // A substring of the query.
   string query = 2;
   int32 page_size = 3;
