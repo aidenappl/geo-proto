@@ -1,0 +1,30 @@
+# Generates the Go module committed under gen/go and the TypeScript committed
+# under gen/ts. Run `npm ci` once, then `buf generate` from the repo root; CI
+# fails if the committed code is out of date.
+#
+# The Go plugins are Go tools pinned in go.mod, and protoc-gen-es is pinned in
+# package-lock.json, so the generator versions always match the runtimes the
+# generated code imports (google.golang.org/protobuf, connectrpc.com/connect,
+# @bufbuild/protobuf).
+version: v2
+clean: true
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: github.com/aidenappl/geo-proto/gen/go
+plugins:
+  - local: ["go", "tool", "protoc-gen-go"]
+    out: gen/go
+    opt: paths=source_relative
+  - local: ["go", "tool", "protoc-gen-connect-go"]
+    out: gen/go
+    opt: paths=source_relative
+  # protobuf-es v2: messages plus service descriptors, which connect-es v2
+  # clients take directly.
+  - local: node_modules/.bin/protoc-gen-es
+    out: gen/ts
+    opt:
+      - target=ts
+      - import_extension=js
+    include_imports: true

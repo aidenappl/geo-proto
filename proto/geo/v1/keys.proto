@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// KeysService administers an app's API keys. Admin only (see OrgsService);
+// minting a key needs a recent sign-in.
+//
+// Two key types, with separately customisable limits:
+//   - backend, `geo_sk_…`: a secret, sent only as `Authorization: Bearer
+//     geo_sk_…`. Every endpoint and batch. A request carrying a browser
+//     `Origin` is refused (and alerts): the key has leaked into a frontend.
+//   - frontend, `geo_pk_…`: publishable, sent as `X-Geo-Key: geo_pk_…`.
+//     Forward, Autocomplete and IpService.LookupMe only, from its listed
+//     origins or mobile app ids, limited per key and per visitor IP.
+//
+// An app holds at most two active keys per type, so a key is rotated by
+// creating its successor, deploying it, then revoking the old one.
+service KeysService {
+  // CreateKey mints a key and returns it once.
+  rpc CreateKey(CreateKeyRequest) returns (CreateKeyResponse);
+  // GetKey returns one key, without the key itself.
+  rpc GetKey(GetKeyRequest) returns (GetKeyResponse);
+  // ListKeys lists an app's keys by prefix.
+  rpc ListKeys(ListKeysRequest) returns (ListKeysResponse);
+  // UpdateKey renames a key or changes its limit overrides.
+  rpc UpdateKey(UpdateKeyRequest) returns (UpdateKeyResponse);
+  // RevokeKey revokes a key at once.
+  rpc RevokeKey(RevokeKeyRequest) returns (RevokeKeyResponse);
+}
+
+// KeyType is which kind of key, by where it may be used.
+enum KeyType {
+  KEY_TYPE_UNSPECIFIED = 0;
+  // `geo_sk_`: a backend secret.
+  KEY_TYPE_BACKEND = 1;
+  // `geo_pk_`: publishable, for browsers and mobile apps.
+  KEY_TYPE_FRONTEND = 2;
+}
+
+// CapMode is what reaching a cap does.
+enum CapMode {
+  CAP_MODE_UNSPECIFIED = 0;
+  // Refuse lookups (ResourceExhausted) until the period ends.
+  CAP_MODE_HARD = 1;
+  // Keep serving, and alert.
+  CAP_MODE_ALERT = 2;
+}
+
+// Cap limits lookups per period (a UTC day or calendar month).
+message Cap {
+  // Lookups per period; 0 means no cap.
+  int64 limit = 1;
+  CapMode mode = 2;
+}
+
+// Rate is a token bucket: a sustained rate per second and a burst.
+message Rate {
+  int32 per_second = 1;
+  int32 burst = 2;
+}
+
+// Endpoints is a set of endpoints.
+message Endpoints {
+  repeated Endpoint values = 1;
+}
+
+// Strings is a set of strings.
+message Strings {
+  repeated string values = 1;
+}
+
+// KeyLimits are a key's limits. Every field is optional: unset inherits
+// (from the app's defaults for the key type, then Geo's). A set Strings or
+// Endpoints replaces the inherited set whole; an empty one means none.
+message KeyLimits {
+  // The whole key's rate.
+  Rate rate = 1;
+  // Each visitor IP's rate (frontend keys; ignored on backend keys).
+  Rate per_ip_rate = 2;
+  // Lookups per UTC day.
+  Cap daily_cap = 3;
+  // Lookups per calendar month (UTC).
+  Cap monthly_cap = 4;
+  // Results per lookup.
+  optional int32 max_results = 5;
+  // Characters in a query.
+  optional int32 max_query_length = 6;
+  // Autocomplete answers nothing below this many characters.
+  optional int32 min_autocomplete_chars = 7;
+  // The endpoints the key may call. Frontend keys can never reach beyond
+  // Forward, Autocomplete and IP me, whatever this says.
+  Endpoints allowed_endpoints = 8;
+  // Browser origins a frontend key works from, e.g.
+  // "https://www.trailblaze.app". Exact matches.
+  Strings allowed_origins = 9;
+  // Mobile app ids a frontend key works from (iOS bundle ids, Android
+  // package names), sent by the app's SDK.
+  Strings allowed_app_ids = 10;
+  // CIDR ranges a backend key works from, e.g. "10.15.10.0/24". Unset or
+  // empty means anywhere.
+  Strings allowed_networks = 11;
+}
+
+// ApiKey is a key, without the key itself.
+message ApiKey {
+  string id = 1;
+  string app_id = 2;
+  string name = 3;
+  KeyType type = 4;
+  // The key's first characters, e.g. "geo_pk_3f9a", to recognise it.
+  string prefix = 5;
+  // What the key overrides.
+  KeyLimits limits = 6;
+  // The limits in force: Geo's defaults, the app's and the key's resolved.
+  KeyLimits effective_limits = 7;
+  // Unset means it never expires.
+  google.protobuf.Timestamp expires_at = 8;
+  google.protobuf.Timestamp last_used_at = 9;
+  google.protobuf.Timestamp revoked_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+}
+
+message CreateKeyRequest {
+  // The app's id.
+  string app = 1;
+  // What the key is for, e.g. "scraper-service".
+  string name = 2;
+  KeyType type = 3;
+  KeyLimits limits = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message CreateKeyResponse {
+  ApiKey api_key = 1;
+  // The key itself (`geo_sk_…` or `geo_pk_…`), shown only here. Store a
+  // backend key in Keyring as <APP>_GEO_API_KEY.
+  string key = 2;
+}
+
+message GetKeyRequest {
+  // The key's id.
+  string key_id = 1;
+}
+
+message GetKeyResponse {
+  ApiKey api_key = 1;
+}
+
+message ListKeysRequest {
+  // The app's id.
+  string app = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListKeysResponse {
+  repeated ApiKey api_keys = 1;
+  string next_page_token = 2;
+}
+
+message UpdateKeyRequest {
+  string key_id = 1;
+  // Unset leaves it unchanged.
+  optional string name = 2;
+  // Unset leaves the overrides unchanged; set replaces them whole.
+  KeyLimits limits = 3;
+}
+
+message UpdateKeyResponse {
+  ApiKey api_key = 1;
+}
+
+message RevokeKeyRequest {
+  string key_id = 1;
+}
+
+message RevokeKeyResponse {
+  ApiKey api_key = 1;
+}

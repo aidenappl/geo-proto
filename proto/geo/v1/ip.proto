@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+
+// IpService locates IP addresses (MaxMind GeoLite2 City and ASN). Locations
+// are approximate: a city, never an address.
+//
+// Authentication: Lookup and Batch need a secret key (`Authorization: Bearer
+// geo_sk_…`); LookupMe also takes a publishable key (`X-Geo-Key: geo_pk_…`),
+// and locates the visitor's own address. Geo logs an IP cut to its /24
+// (IPv4) or /48 (IPv6), never whole.
+service IpService {
+  // Lookup locates one IP address.
+  rpc Lookup(LookupRequest) returns (LookupResponse);
+  // LookupMe locates the caller's own address: the browser's, for a
+  // publishable key.
+  rpc LookupMe(LookupMeRequest) returns (LookupMeResponse);
+  // Batch locates many addresses, answered in request order.
+  rpc Batch(IpServiceBatchRequest) returns (IpServiceBatchResponse);
+}
+
+// IpLocation is where an address is, roughly.
+message IpLocation {
+  // The address looked up, as given.
+  string ip = 1;
+  // False when the data has no location for it (a private or reserved
+  // address, or one not in the data): only ip, network and asn may be set.
+  bool found = 2;
+  // Down to the locality at best; no street or house number.
+  AddressComponents components = 3;
+  // An approximate centre.
+  LatLng position = 4;
+  // How far off position may be.
+  int32 accuracy_radius_km = 5;
+  // IANA zone, e.g. "America/Denver".
+  string time_zone = 6;
+  // The network the address belongs to, in CIDR form.
+  string network = 7;
+  Asn asn = 8;
+  // SOURCE_GEOLITE2.
+  Source source = 9;
+  string data_version = 10;
+  string attribution = 11;
+}
+
+// Asn is the autonomous system an address is routed by.
+message Asn {
+  int64 number = 1;
+  // e.g. "Comcast Cable Communications, LLC".
+  string organization = 2;
+}
+
+message LookupRequest {
+  // IPv4 or IPv6.
+  string ip = 1;
+  // For components' names; empty means English.
+  string language = 2;
+}
+
+message LookupResponse {
+  IpLocation location = 1;
+  LookupInfo info = 2;
+}
+
+message LookupMeRequest {
+  string language = 1;
+}
+
+message LookupMeResponse {
+  IpLocation location = 1;
+  LookupInfo info = 2;
+}
+
+message IpServiceBatchRequest {
+  // At most geo-api's batch limit.
+  repeated string ips = 1;
+  string language = 2;
+}
+
+message IpServiceBatchResponse {
+  // In request order. An address that isn't an IP has found false and an
+  // empty network.
+  repeated IpLocation locations = 1;
+}

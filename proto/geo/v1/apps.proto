@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/keys.proto";
+import "google/protobuf/timestamp.proto";
+
+// AppsService administers an org's apps (projects). An app owns keys, its
+// usage, misses and overrides, and the settings every key of it inherits.
+// Admin only (see OrgsService).
+service AppsService {
+  // CreateApp creates an app in an org.
+  rpc CreateApp(CreateAppRequest) returns (CreateAppResponse);
+  // GetApp returns one app.
+  rpc GetApp(GetAppRequest) returns (GetAppResponse);
+  // ListApps lists an org's apps.
+  rpc ListApps(ListAppsRequest) returns (ListAppsResponse);
+  // UpdateApp renames an app or changes its settings.
+  rpc UpdateApp(UpdateAppRequest) returns (UpdateAppResponse);
+}
+
+// App is one product using Geo, e.g. "trailblaze-web".
+message App {
+  string id = 1;
+  string org_id = 2;
+  // Unique within the org.
+  string slug = 3;
+  string name = 4;
+  AppSettings settings = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+// AppSettings apply to every lookup through the app's keys.
+//
+// Key limits resolve in three layers: Geo's defaults for the key type, then
+// the app's defaults here, then the key's own overrides (KeyLimits on the
+// key). A layer leaves a value it doesn't set to the one below.
+message AppSettings {
+  // ISO 3166-1 alpha-2 codes every lookup is limited to; empty means
+  // worldwide. A request can narrow it, never widen it, and no key can
+  // override it.
+  repeated string countries = 1;
+  // Defaults for the app's backend (`geo_sk_`) keys.
+  KeyLimits backend_key_defaults = 2;
+  // Defaults for the app's frontend (`geo_pk_`) keys.
+  KeyLimits frontend_key_defaults = 3;
+  // Keep the raw text of this app's queries in logs. Off by default: Monitor
+  // gets a hash of the query, never the text.
+  bool log_raw_queries = 4;
+}
+
+message CreateAppRequest {
+  // The org's id or slug.
+  string org = 1;
+  string slug = 2;
+  string name = 3;
+  AppSettings settings = 4;
+}
+
+message CreateAppResponse {
+  App app = 1;
+}
+
+message GetAppRequest {
+  // The app's id, or its slug with org.
+  string app = 1;
+  string org = 2;
+}
+
+message GetAppResponse {
+  App app = 1;
+}
+
+message ListAppsRequest {
+  string org = 1;
+  // At most 100; 0 means the server default.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListAppsResponse {
+  repeated App apps = 1;
+  string next_page_token = 2;
+}
+
+message UpdateAppRequest {
+  // The app's id.
+  string app = 1;
+  // Unset leaves it unchanged.
+  optional string name = 2;
+  // Unset leaves the settings unchanged; set replaces them whole.
+  AppSettings settings = 3;
+}
+
+message UpdateAppResponse {
+  App app = 1;
+}

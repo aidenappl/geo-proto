@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// AccountsService is about people: who the caller is, Geo's accounts, and
+// their `geo_pat_` personal tokens (for scripts and agents, sent as
+// `Authorization: Bearer geo_pat_…`). Admin only (see OrgsService).
+service AccountsService {
+  // GetMe returns the calling account and its orgs.
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // ListAccounts lists Geo's accounts. Platform admins only.
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+  // UpdateAccount activates, suspends or grants platform admin to an
+  // account. Platform admins only; needs a recent sign-in.
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse);
+  // CreatePersonalToken mints a `geo_pat_` token for the caller and returns
+  // it once. Needs a recent sign-in.
+  rpc CreatePersonalToken(CreatePersonalTokenRequest) returns (CreatePersonalTokenResponse);
+  // ListPersonalTokens lists the caller's tokens by prefix.
+  rpc ListPersonalTokens(ListPersonalTokensRequest) returns (ListPersonalTokensResponse);
+  // RevokePersonalToken revokes one of the caller's tokens.
+  rpc RevokePersonalToken(RevokePersonalTokenRequest) returns (RevokePersonalTokenResponse);
+}
+
+// AccountStatus is whether an account may act.
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  // Signed in, waiting for a platform admin or an invite.
+  ACCOUNT_STATUS_PENDING = 1;
+  ACCOUNT_STATUS_ACTIVE = 2;
+  ACCOUNT_STATUS_SUSPENDED = 3;
+}
+
+// Account is a person who signs in to Geo.
+message Account {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  AccountStatus status = 4;
+  bool platform_admin = 5;
+  google.protobuf.Timestamp last_sign_in_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// Membership is one of the caller's orgs and its role there.
+message Membership {
+  string org_id = 1;
+  string org_slug = 2;
+  string org_name = 3;
+  OrgRole role = 4;
+}
+
+// PersonalToken is a `geo_pat_` token, without the token itself. It acts as
+// its account, with the account's roles.
+message PersonalToken {
+  string id = 1;
+  string name = 2;
+  // The token's first characters, to recognise it.
+  string prefix = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  google.protobuf.Timestamp last_used_at = 5;
+  google.protobuf.Timestamp revoked_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  // Unset for the bootstrap admin token.
+  Account account = 1;
+  repeated Membership memberships = 2;
+  // How the caller authenticated.
+  ActorKind actor_kind = 3;
+}
+
+message ListAccountsRequest {
+  // Unspecified means every status.
+  AccountStatus status = 1;
+  // A substring of the email or name.
+  string query = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+
+message ListAccountsResponse {
+  repeated Account accounts = 1;
+  string next_page_token = 2;
+}
+
+message UpdateAccountRequest {
+  // The account's id.
+  string account = 1;
+  // Unspecified leaves it unchanged.
+  AccountStatus status = 2;
+  // Unset leaves it unchanged.
+  optional bool platform_admin = 3;
+}
+
+message UpdateAccountResponse {
+  Account account = 1;
+}
+
+message CreatePersonalTokenRequest {
+  string name = 1;
+  // Unset means the server's maximum lifetime.
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message CreatePersonalTokenResponse {
+  PersonalToken personal_token = 1;
+  // The token itself (`geo_pat_…`), shown only here.
+  string secret = 2;
+}
+
+message ListPersonalTokensRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListPersonalTokensResponse {
+  repeated PersonalToken personal_tokens = 1;
+  string next_page_token = 2;
+}
+
+message RevokePersonalTokenRequest {
+  // The token's id.
+  string personal_token = 1;
+}
+
+message RevokePersonalTokenResponse {
+  PersonalToken personal_token = 1;
+}

@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+import "geo/v1/keys.proto";
+import "google/protobuf/timestamp.proto";
+
+// UsageService reports lookups counted against keys and apps: what the caps
+// are measured with. Admin only (see OrgsService).
+service UsageService {
+  // GetUsage returns lookup counts over a time range, bucketed and grouped.
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
+  // GetQuota returns where a key stands against its caps right now.
+  rpc GetQuota(GetQuotaRequest) returns (GetQuotaResponse);
+}
+
+// Granularity is the size of a usage bucket (UTC).
+enum Granularity {
+  GRANULARITY_UNSPECIFIED = 0;
+  GRANULARITY_HOUR = 1;
+  GRANULARITY_DAY = 2;
+  GRANULARITY_MONTH = 3;
+}
+
+// UsageGroupBy is what usage rows are split by, besides time.
+enum UsageGroupBy {
+  USAGE_GROUP_BY_UNSPECIFIED = 0;
+  USAGE_GROUP_BY_APP = 1;
+  USAGE_GROUP_BY_KEY = 2;
+  USAGE_GROUP_BY_ENDPOINT = 3;
+  USAGE_GROUP_BY_SERVED_FROM = 4;
+}
+
+// UsageRow is the counts for one bucket and group.
+message UsageRow {
+  // The bucket's start.
+  google.protobuf.Timestamp bucket = 1;
+  // Set by the grouping asked for; the rest are empty.
+  string app_id = 2;
+  string key_id = 3;
+  Endpoint endpoint = 4;
+  ServedFrom served_from = 5;
+  // Lookups counted (a batch item is one; an autocomplete session is one).
+  int64 lookups = 6;
+  // Lookups refused by a rate limit or cap.
+  int64 refused = 7;
+  // Lookups that found nothing.
+  int64 misses = 8;
+}
+
+message GetUsageRequest {
+  // The org's id or slug. Required.
+  string org = 1;
+  // Narrow to one app or one key (by id).
+  string app = 2;
+  string key_id = 3;
+  TimeRange range = 4;
+  // Unspecified means day.
+  Granularity granularity = 5;
+  repeated UsageGroupBy group_by = 6;
+}
+
+message GetUsageResponse {
+  repeated UsageRow rows = 1;
+}
+
+// CapStatus is a key's standing against one cap.
+message CapStatus {
+  Cap cap = 1;
+  // Lookups counted so far this period.
+  int64 used = 2;
+  // When the period ends and the count resets.
+  google.protobuf.Timestamp resets_at = 3;
+}
+
+message GetQuotaRequest {
+  string key_id = 1;
+}
+
+message GetQuotaResponse {
+  CapStatus daily = 1;
+  CapStatus monthly = 2;
+}

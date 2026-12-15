@@ -1,0 +1,170 @@
+syntax = "proto3";
+
+package geo.v1;
+
+import "geo/v1/common.proto";
+
+// GeocodeService turns text into places and places into text: forward,
+// structured and reverse geocoding, autocomplete, and batches of them.
+//
+// Authentication, on every call:
+//   - backends: `Authorization: Bearer geo_sk_…` (a secret key; refused when
+//     the request carries a browser `Origin`). Every RPC.
+//   - browsers and apps: `X-Geo-Key: geo_pk_…` (a publishable key, limited to
+//     its origins or mobile app ids). Forward and Autocomplete only.
+//
+// The app's country filter always applies: `countries` in a request can only
+// narrow it. Every result carries `data_version`, `source` and `attribution`.
+service GeocodeService {
+  // Forward geocodes free text, e.g. "1600 Pennsylvania Ave, Washington DC".
+  rpc Forward(ForwardRequest) returns (ForwardResponse);
+  // Structured geocodes an address given in parts.
+  rpc Structured(StructuredRequest) returns (StructuredResponse);
+  // Reverse finds what is at a position, at the wanted level.
+  rpc Reverse(ReverseRequest) returns (ReverseResponse);
+  // Autocomplete suggests places for a partial query, as the user types.
+  rpc Autocomplete(AutocompleteRequest) returns (AutocompleteResponse);
+  // Batch runs many lookups in one call and answers them in request order.
+  // Secret keys only.
+  rpc Batch(BatchRequest) returns (BatchResponse);
+  // StreamBatch runs many lookups and streams each answer as it is ready, in
+  // any order (match them by index). For batches too large to wait on.
+  // Server streaming, so it works over Connect on HTTP/1.1 too. Secret keys
+  // only.
+  rpc StreamBatch(StreamBatchRequest) returns (stream StreamBatchResponse);
+}
+
+message ForwardRequest {
+  // The text to geocode.
+  string query = 1;
+  // ISO 3166-1 alpha-2 codes to search in. Narrows the app's filter, never
+  // widens it.
+  repeated string countries = 2;
+  // Prefer results near here (they still come from anywhere allowed).
+  LatLng bias = 3;
+  // At most this many results; 0 means the key's default. Capped by the key.
+  int32 limit = 4;
+  // BCP 47 language for labels and names, e.g. "en". Empty means the local
+  // name.
+  string language = 5;
+}
+
+message ForwardResponse {
+  // Best first. Empty when nothing matched.
+  repeated Place results = 1;
+  LookupInfo info = 2;
+}
+
+// StructuredAddress is an address in parts. Give what you have.
+message StructuredAddress {
+  string house_number = 1;
+  string street = 2;
+  string locality = 3;
+  string county = 4;
+  // A name or a code: "Colorado" or "CO".
+  string region = 5;
+  string postcode = 6;
+  // A name or an ISO 3166-1 alpha-2 code.
+  string country = 7;
+}
+
+message StructuredRequest {
+  StructuredAddress address = 1;
+  repeated string countries = 2;
+  int32 limit = 3;
+  string language = 4;
+}
+
+message StructuredResponse {
+  repeated Place results = 1;
+  LookupInfo info = 2;
+}
+
+message ReverseRequest {
+  LatLng position = 1;
+  // The level wanted: MATCH_LEVEL_LOCALITY answers the town at the position,
+  // MATCH_LEVEL_ADDRESS the nearest address. Unspecified means the finest
+  // level available.
+  MatchLevel level = 2;
+  // 0 means 1.
+  int32 limit = 3;
+  string language = 4;
+}
+
+message ReverseResponse {
+  // Nearest first.
+  repeated Place results = 1;
+  LookupInfo info = 2;
+}
+
+message AutocompleteRequest {
+  // What the user has typed so far. Shorter than the key's minimum length
+  // answers no results, without a lookup.
+  string query = 1;
+  // One id per search box session (until a result is picked or the box is
+  // cleared), e.g. a UUID the client makes. Usage counts whole searches by
+  // it, not keystrokes. Not stored with the query.
+  string session_id = 2;
+  // Prefer results near here: usually the user's map view or IP location.
+  LatLng bias = 3;
+  repeated string countries = 4;
+  int32 limit = 5;
+  string language = 6;
+}
+
+message AutocompleteResponse {
+  repeated Place results = 1;
+  LookupInfo info = 2;
+}
+
+// BatchItem is one lookup in a batch. Exactly one request is set.
+message BatchItem {
+  // The caller's own id for the item, echoed in its result.
+  string id = 1;
+  oneof request {
+    ForwardRequest forward = 10;
+    StructuredRequest structured = 11;
+    ReverseRequest reverse = 12;
+  }
+}
+
+// BatchItemResult is one item's answer. Exactly one result is set.
+message BatchItemResult {
+  // The item's position in the request.
+  int32 index = 1;
+  // BatchItem.id.
+  string id = 2;
+  oneof result {
+    ForwardResponse forward = 10;
+    StructuredResponse structured = 11;
+    ReverseResponse reverse = 12;
+    // The item failed; the rest of the batch still runs.
+    ItemError error = 13;
+  }
+}
+
+// ItemError is why one item of a batch failed.
+message ItemError {
+  // A Connect code, e.g. "invalid_argument" or "resource_exhausted".
+  string code = 1;
+  string message = 2;
+}
+
+message BatchRequest {
+  // At most geo-api's batch limit (see its AGENTS.md); each item counts
+  // against the key's limits like a single lookup.
+  repeated BatchItem items = 1;
+}
+
+message BatchResponse {
+  // In request order.
+  repeated BatchItemResult results = 1;
+}
+
+message StreamBatchRequest {
+  repeated BatchItem items = 1;
+}
+
+message StreamBatchResponse {
+  BatchItemResult result = 1;
+}
