@@ -99,6 +99,12 @@ enum Source {
   SOURCE_OVERRIDE = 3;
   // MaxMind GeoLite2 (IP lookups).
   SOURCE_GEOLITE2 = 4;
+  // HERE, through geo-api's optional gateway (off by default). HERE's terms
+  // allow caching its results for at most 30 days, so geo-api never keeps
+  // one longer, and a client must not store it permanently either.
+  SOURCE_HERE = 5;
+  // A self-hosted Nominatim (stage 2, APL-743): street-level accuracy.
+  SOURCE_NOMINATIM = 6;
 }
 
 // ServedFrom is where geo-api found an answer: the lookup path's layers.
