@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file geo/v1/overrides.proto.
  */
 export const file_geo_v1_overrides: GenFile = /*@__PURE__*/
-  fileDesc("ChZnZW8vdjEvb3ZlcnJpZGVzLnByb3RvEgZnZW8udjEinQIKCE92ZXJyaWRlEgoKAmlkGAEgASgJEg4KBmFwcF9pZBgCIAEoCRINCgVxdWVyeRgDIAEoCRIRCgljb3VudHJpZXMYBCADKAkSHgoFcGxhY2UYCiABKAsyDS5nZW8udjEuUGxhY2VIABIYCg5jbGFzc2lmaWNhdGlvbhgLIAEoCUgAEgwKBG5vdGUYBSABKAkSIQoKY3JlYXRlZF9ieRgGIAEoCzINLmdlby52MS5BY3RvchIuCgpjcmVhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIICgZhbnN3ZXIiOwoVQ3JlYXRlT3ZlcnJpZGVSZXF1ZXN0EiIKCG92ZXJyaWRlGAEgASgLMhAuZ2VvLnYxLk92ZXJyaWRlIjwKFkNyZWF0ZU92ZXJyaWRlUmVzcG9uc2USIgoIb3ZlcnJpZGUYASABKAsyEC5nZW8udjEuT3ZlcnJpZGUiWQoUTGlzdE92ZXJyaWRlc1JlcXVlc3QSCwoDYXBwGAEgASgJEg0KBXF1ZXJ5GAIgASgJEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJIlUKFUxpc3RPdmVycmlkZXNSZXNwb25zZRIjCglvdmVycmlkZXMYASADKAsyEC5nZW8udjEuT3ZlcnJpZGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIowBChVVcGRhdGVPdmVycmlkZVJlcXVlc3QSEwoLb3ZlcnJpZGVfaWQYASABKAkSHgoFcGxhY2UYCiABKAsyDS5nZW8udjEuUGxhY2VIABIYCg5jbGFzc2lmaWNhdGlvbhgLIAEoCUgAEhEKBG5vdGUYAiABKAlIAYgBAUIICgZhbnN3ZXJCBwoFX25vdGUiPAoWVXBkYXRlT3ZlcnJpZGVSZXNwb25zZRIiCghvdmVycmlkZRgBIAEoCzIQLmdlby52MS5PdmVycmlkZSIsChVEZWxldGVPdmVycmlkZVJlcXVlc3QSEwoLb3ZlcnJpZGVfaWQYASABKAkiGAoWRGVsZXRlT3ZlcnJpZGVSZXNwb25zZTLTAgoQT3ZlcnJpZGVzU2VydmljZRJPCg5DcmVhdGVPdmVycmlkZRIdLmdlby52MS5DcmVhdGVPdmVycmlkZVJlcXVlc3QaHi5nZW8udjEuQ3JlYXRlT3ZlcnJpZGVSZXNwb25zZRJMCg1MaXN0T3ZlcnJpZGVzEhwuZ2VvLnYxLkxpc3RPdmVycmlkZXNSZXF1ZXN0Gh0uZ2VvLnYxLkxpc3RPdmVycmlkZXNSZXNwb25zZRJPCg5VcGRhdGVPdmVycmlkZRIdLmdlby52MS5VcGRhdGVPdmVycmlkZVJlcXVlc3QaHi5nZW8udjEuVXBkYXRlT3ZlcnJpZGVSZXNwb25zZRJPCg5EZWxldGVPdmVycmlkZRIdLmdlby52MS5EZWxldGVPdmVycmlkZVJlcXVlc3QaHi5nZW8udjEuRGVsZXRlT3ZlcnJpZGVSZXNwb25zZUKJAQoKY29tLmdlby52MUIOT3ZlcnJpZGVzUHJvdG9QAVoyZ2l0aHViLmNvbS9haWRlbmFwcGwvZ2VvLXByb3RvL2dlbi9nby9nZW8vdjE7Z2VvdjGiAgNHWFiqAgZHZW8uVjHKAgZHZW9cVjHiAhJHZW9cVjFcR1BCTWV0YWRhdGHqAgdHZW86OlYxYgZwcm90bzM", [file_geo_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChZnZW8vdjEvb3ZlcnJpZGVzLnByb3RvEgZnZW8udjEirQIKCE92ZXJyaWRlEgoKAmlkGAEgASgJEg4KBmFwcF9pZBgCIAEoCRIOCgZvcmdfaWQYDCABKAkSDQoFcXVlcnkYAyABKAkSEQoJY291bnRyaWVzGAQgAygJEh4KBXBsYWNlGAogASgLMg0uZ2VvLnYxLlBsYWNlSAASGAoOY2xhc3NpZmljYXRpb24YCyABKAlIABIMCgRub3RlGAUgASgJEiEKCmNyZWF0ZWRfYnkYBiABKAsyDS5nZW8udjEuQWN0b3ISLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCAoGYW5zd2VyIjsKFUNyZWF0ZU92ZXJyaWRlUmVxdWVzdBIiCghvdmVycmlkZRgBIAEoCzIQLmdlby52MS5PdmVycmlkZSI8ChZDcmVhdGVPdmVycmlkZVJlc3BvbnNlEiIKCG92ZXJyaWRlGAEgASgLMhAuZ2VvLnYxLk92ZXJyaWRlImYKFExpc3RPdmVycmlkZXNSZXF1ZXN0EgsKA2FwcBgBIAEoCRILCgNvcmcYBSABKAkSDQoFcXVlcnkYAiABKAkSEQoJcGFnZV9zaXplGAMgASgFEhIKCnBhZ2VfdG9rZW4YBCABKAkiVQoVTGlzdE92ZXJyaWRlc1Jlc3BvbnNlEiMKCW92ZXJyaWRlcxgBIAMoCzIQLmdlby52MS5PdmVycmlkZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkijAEKFVVwZGF0ZU92ZXJyaWRlUmVxdWVzdBITCgtvdmVycmlkZV9pZBgBIAEoCRIeCgVwbGFjZRgKIAEoCzINLmdlby52MS5QbGFjZUgAEhgKDmNsYXNzaWZpY2F0aW9uGAsgASgJSAASEQoEbm90ZRgCIAEoCUgBiAEBQggKBmFuc3dlckIHCgVfbm90ZSI8ChZVcGRhdGVPdmVycmlkZVJlc3BvbnNlEiIKCG92ZXJyaWRlGAEgASgLMhAuZ2VvLnYxLk92ZXJyaWRlIiwKFURlbGV0ZU92ZXJyaWRlUmVxdWVzdBITCgtvdmVycmlkZV9pZBgBIAEoCSIYChZEZWxldGVPdmVycmlkZVJlc3BvbnNlMtMCChBPdmVycmlkZXNTZXJ2aWNlEk8KDkNyZWF0ZU92ZXJyaWRlEh0uZ2VvLnYxLkNyZWF0ZU92ZXJyaWRlUmVxdWVzdBoeLmdlby52MS5DcmVhdGVPdmVycmlkZVJlc3BvbnNlEkwKDUxpc3RPdmVycmlkZXMSHC5nZW8udjEuTGlzdE92ZXJyaWRlc1JlcXVlc3QaHS5nZW8udjEuTGlzdE92ZXJyaWRlc1Jlc3BvbnNlEk8KDlVwZGF0ZU92ZXJyaWRlEh0uZ2VvLnYxLlVwZGF0ZU92ZXJyaWRlUmVxdWVzdBoeLmdlby52MS5VcGRhdGVPdmVycmlkZVJlc3BvbnNlEk8KDkRlbGV0ZU92ZXJyaWRlEh0uZ2VvLnYxLkRlbGV0ZU92ZXJyaWRlUmVxdWVzdBoeLmdlby52MS5EZWxldGVPdmVycmlkZVJlc3BvbnNlQokBCgpjb20uZ2VvLnYxQg5PdmVycmlkZXNQcm90b1ABWjJnaXRodWIuY29tL2FpZGVuYXBwbC9nZW8tcHJvdG8vZ2VuL2dvL2dlby92MTtnZW92MaICA0dYWKoCBkdlby5WMcoCBkdlb1xWMeICEkdlb1xWMVxHUEJNZXRhZGF0YeoCB0dlbzo6VjFiBnByb3RvMw", [file_geo_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * Override is a fixed answer to one query. Exactly one answer is set.
@@ -28,11 +28,20 @@ export type Override = Message<"geo.v1.Override"> & {
   id: string;
 
   /**
-   * Empty for a global override.
+   * The app it applies to. At most one of app_id and org_id is set; neither
+   * makes it global (platform admins only).
    *
    * @generated from field: string app_id = 2;
    */
   appId: string;
+
+  /**
+   * The org whose every app it applies to (APL-735). An app's own override
+   * wins over its org's, and an org's over a global one.
+   *
+   * @generated from field: string org_id = 12;
+   */
+  orgId: string;
 
   /**
    * The query as typed; matched normalised.
@@ -105,8 +114,8 @@ export const OverrideSchema: GenMessage<Override> = /*@__PURE__*/
  */
 export type CreateOverrideRequest = Message<"geo.v1.CreateOverrideRequest"> & {
   /**
-   * The override to create; id and the timestamps are ignored. An empty
-   * app_id makes it global.
+   * The override to create; id and the timestamps are ignored. Neither
+   * app_id nor org_id makes it global.
    *
    * @generated from field: geo.v1.Override override = 1;
    */
@@ -142,11 +151,19 @@ export const CreateOverrideResponseSchema: GenMessage<CreateOverrideResponse> = 
  */
 export type ListOverridesRequest = Message<"geo.v1.ListOverridesRequest"> & {
   /**
-   * The app's id; empty lists the global overrides.
+   * The app's id; empty lists the org's overrides when org is set, else the
+   * global ones.
    *
    * @generated from field: string app = 1;
    */
   app: string;
+
+  /**
+   * The org's id or slug, to list its org-wide overrides (app empty).
+   *
+   * @generated from field: string org = 5;
+   */
+  org: string;
 
   /**
    * A substring of the query.
