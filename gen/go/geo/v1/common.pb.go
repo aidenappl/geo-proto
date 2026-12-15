@@ -110,6 +110,12 @@ const (
 	Source_SOURCE_OVERRIDE Source = 3
 	// MaxMind GeoLite2 (IP lookups).
 	Source_SOURCE_GEOLITE2 Source = 4
+	// HERE, through geo-api's optional gateway (off by default). HERE's terms
+	// allow caching its results for at most 30 days, so geo-api never keeps
+	// one longer, and a client must not store it permanently either.
+	Source_SOURCE_HERE Source = 5
+	// A self-hosted Nominatim (stage 2, APL-743): street-level accuracy.
+	Source_SOURCE_NOMINATIM Source = 6
 )
 
 // Enum value maps for Source.
@@ -120,6 +126,8 @@ var (
 		2: "SOURCE_PLACES",
 		3: "SOURCE_OVERRIDE",
 		4: "SOURCE_GEOLITE2",
+		5: "SOURCE_HERE",
+		6: "SOURCE_NOMINATIM",
 	}
 	Source_value = map[string]int32{
 		"SOURCE_UNSPECIFIED": 0,
@@ -127,6 +135,8 @@ var (
 		"SOURCE_PLACES":      2,
 		"SOURCE_OVERRIDE":    3,
 		"SOURCE_GEOLITE2":    4,
+		"SOURCE_HERE":        5,
+		"SOURCE_NOMINATIM":   6,
 	}
 )
 
@@ -1000,13 +1010,15 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\x14MATCH_LEVEL_DISTRICT\x10\x06\x12\x16\n" +
 	"\x12MATCH_LEVEL_STREET\x10\a\x12\x17\n" +
 	"\x13MATCH_LEVEL_ADDRESS\x10\b\x12\x13\n" +
-	"\x0fMATCH_LEVEL_POI\x10\t*p\n" +
+	"\x0fMATCH_LEVEL_POI\x10\t*\x97\x01\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSOURCE_PHOTON\x10\x01\x12\x11\n" +
 	"\rSOURCE_PLACES\x10\x02\x12\x13\n" +
 	"\x0fSOURCE_OVERRIDE\x10\x03\x12\x13\n" +
-	"\x0fSOURCE_GEOLITE2\x10\x04*\xb0\x01\n" +
+	"\x0fSOURCE_GEOLITE2\x10\x04\x12\x0f\n" +
+	"\vSOURCE_HERE\x10\x05\x12\x14\n" +
+	"\x10SOURCE_NOMINATIM\x10\x06*\xb0\x01\n" +
 	"\n" +
 	"ServedFrom\x12\x1b\n" +
 	"\x17SERVED_FROM_UNSPECIFIED\x10\x00\x12\x12\n" +
