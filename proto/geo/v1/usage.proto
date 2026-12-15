@@ -21,6 +21,8 @@ enum Granularity {
   GRANULARITY_HOUR = 1;
   GRANULARITY_DAY = 2;
   GRANULARITY_MONTH = 3;
+  // Kept for recent ranges only (see geo-api's AGENTS.md).
+  GRANULARITY_MINUTE = 4;
 }
 
 // UsageGroupBy is what usage rows are split by, besides time.

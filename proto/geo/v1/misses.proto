@@ -4,10 +4,11 @@ package geo.v1;
 
 import "google/protobuf/timestamp.proto";
 
-// MissesService lists queries that found nothing (or nothing good), so an
-// admin can fix them with an override. Queries are kept normalised (case
-// folded, whitespace collapsed), grouped and counted. Admin only (see
-// OrgsService); developers and up.
+// MissesService lists queries that found nothing (or only low-confidence
+// results), so an admin can fix them with an override. Queries are kept
+// normalised (case folded, whitespace collapsed), grouped and counted, for 90
+// days, never with who asked. Admin only (see OrgsService); developers and
+// up.
 service MissesService {
   // ListMisses lists an app's misses, most frequent first.
   rpc ListMisses(ListMissesRequest) returns (ListMissesResponse);

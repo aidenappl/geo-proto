@@ -223,10 +223,11 @@ export const MissStatusSchema: GenEnum<MissStatus> = /*@__PURE__*/
   enumDesc(file_geo_v1_misses, 0);
 
 /**
- * MissesService lists queries that found nothing (or nothing good), so an
- * admin can fix them with an override. Queries are kept normalised (case
- * folded, whitespace collapsed), grouped and counted. Admin only (see
- * OrgsService); developers and up.
+ * MissesService lists queries that found nothing (or only low-confidence
+ * results), so an admin can fix them with an override. Queries are kept
+ * normalised (case folded, whitespace collapsed), grouped and counted, for 90
+ * days, never with who asked. Admin only (see OrgsService); developers and
+ * up.
  *
  * @generated from service geo.v1.MissesService
  */

@@ -30,6 +30,8 @@ const (
 	Granularity_GRANULARITY_HOUR        Granularity = 1
 	Granularity_GRANULARITY_DAY         Granularity = 2
 	Granularity_GRANULARITY_MONTH       Granularity = 3
+	// Kept for recent ranges only (see geo-api's AGENTS.md).
+	Granularity_GRANULARITY_MINUTE Granularity = 4
 )
 
 // Enum value maps for Granularity.
@@ -39,12 +41,14 @@ var (
 		1: "GRANULARITY_HOUR",
 		2: "GRANULARITY_DAY",
 		3: "GRANULARITY_MONTH",
+		4: "GRANULARITY_MINUTE",
 	}
 	Granularity_value = map[string]int32{
 		"GRANULARITY_UNSPECIFIED": 0,
 		"GRANULARITY_HOUR":        1,
 		"GRANULARITY_DAY":         2,
 		"GRANULARITY_MONTH":       3,
+		"GRANULARITY_MINUTE":      4,
 	}
 )
 
@@ -559,12 +563,13 @@ const file_geo_v1_usage_proto_rawDesc = "" +
 	"\x06key_id\x18\x01 \x01(\tR\x05keyId\"h\n" +
 	"\x10GetQuotaResponse\x12'\n" +
 	"\x05daily\x18\x01 \x01(\v2\x11.geo.v1.CapStatusR\x05daily\x12+\n" +
-	"\amonthly\x18\x02 \x01(\v2\x11.geo.v1.CapStatusR\amonthly*l\n" +
+	"\amonthly\x18\x02 \x01(\v2\x11.geo.v1.CapStatusR\amonthly*\x84\x01\n" +
 	"\vGranularity\x12\x1b\n" +
 	"\x17GRANULARITY_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10GRANULARITY_HOUR\x10\x01\x12\x13\n" +
 	"\x0fGRANULARITY_DAY\x10\x02\x12\x15\n" +
-	"\x11GRANULARITY_MONTH\x10\x03*\x9b\x01\n" +
+	"\x11GRANULARITY_MONTH\x10\x03\x12\x16\n" +
+	"\x12GRANULARITY_MINUTE\x10\x04*\x9b\x01\n" +
 	"\fUsageGroupBy\x12\x1e\n" +
 	"\x1aUSAGE_GROUP_BY_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12USAGE_GROUP_BY_APP\x10\x01\x12\x16\n" +

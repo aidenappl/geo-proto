@@ -171,6 +171,8 @@ const (
 	ServedFrom_SERVED_FROM_ENGINE ServedFrom = 4
 	// Nothing matched (possibly a cached negative).
 	ServedFrom_SERVED_FROM_MISS ServedFrom = 5
+	// The lookup failed (an engine error or timeout).
+	ServedFrom_SERVED_FROM_ERROR ServedFrom = 6
 )
 
 // Enum value maps for ServedFrom.
@@ -182,6 +184,7 @@ var (
 		3: "SERVED_FROM_OVERRIDE",
 		4: "SERVED_FROM_ENGINE",
 		5: "SERVED_FROM_MISS",
+		6: "SERVED_FROM_ERROR",
 	}
 	ServedFrom_value = map[string]int32{
 		"SERVED_FROM_UNSPECIFIED": 0,
@@ -190,6 +193,7 @@ var (
 		"SERVED_FROM_OVERRIDE":    3,
 		"SERVED_FROM_ENGINE":      4,
 		"SERVED_FROM_MISS":        5,
+		"SERVED_FROM_ERROR":       6,
 	}
 )
 
@@ -1002,7 +1006,7 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\rSOURCE_PHOTON\x10\x01\x12\x11\n" +
 	"\rSOURCE_PLACES\x10\x02\x12\x13\n" +
 	"\x0fSOURCE_OVERRIDE\x10\x03\x12\x13\n" +
-	"\x0fSOURCE_GEOLITE2\x10\x04*\x99\x01\n" +
+	"\x0fSOURCE_GEOLITE2\x10\x04*\xb0\x01\n" +
 	"\n" +
 	"ServedFrom\x12\x1b\n" +
 	"\x17SERVED_FROM_UNSPECIFIED\x10\x00\x12\x12\n" +
@@ -1010,7 +1014,8 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\x0eSERVED_FROM_L2\x10\x02\x12\x18\n" +
 	"\x14SERVED_FROM_OVERRIDE\x10\x03\x12\x16\n" +
 	"\x12SERVED_FROM_ENGINE\x10\x04\x12\x14\n" +
-	"\x10SERVED_FROM_MISS\x10\x05*\xdb\x01\n" +
+	"\x10SERVED_FROM_MISS\x10\x05\x12\x15\n" +
+	"\x11SERVED_FROM_ERROR\x10\x06*\xdb\x01\n" +
 	"\bEndpoint\x12\x18\n" +
 	"\x14ENDPOINT_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10ENDPOINT_FORWARD\x10\x01\x12\x17\n" +

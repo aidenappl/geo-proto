@@ -113,6 +113,8 @@ enum ServedFrom {
   SERVED_FROM_ENGINE = 4;
   // Nothing matched (possibly a cached negative).
   SERVED_FROM_MISS = 5;
+  // The lookup failed (an engine error or timeout).
+  SERVED_FROM_ERROR = 6;
 }
 
 // LookupInfo describes how one lookup was answered.
