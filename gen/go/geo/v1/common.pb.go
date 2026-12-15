@@ -116,6 +116,12 @@ const (
 	Source_SOURCE_HERE Source = 5
 	// A self-hosted Nominatim (stage 2, APL-743): street-level accuracy.
 	Source_SOURCE_NOMINATIM Source = 6
+	// DB-IP Lite (IP lookups): the no-signup alternative to GeoLite2, CC BY
+	// 4.0. Same file format, at the same paths in geo-api.
+	Source_SOURCE_DBIP Source = 7
+	// Cloudflare's visitor location headers (IpService.LookupMe through the
+	// edge): Cloudflare placed the visitor finer than a country.
+	Source_SOURCE_CLOUDFLARE Source = 8
 )
 
 // Enum value maps for Source.
@@ -128,6 +134,8 @@ var (
 		4: "SOURCE_GEOLITE2",
 		5: "SOURCE_HERE",
 		6: "SOURCE_NOMINATIM",
+		7: "SOURCE_DBIP",
+		8: "SOURCE_CLOUDFLARE",
 	}
 	Source_value = map[string]int32{
 		"SOURCE_UNSPECIFIED": 0,
@@ -137,6 +145,8 @@ var (
 		"SOURCE_GEOLITE2":    4,
 		"SOURCE_HERE":        5,
 		"SOURCE_NOMINATIM":   6,
+		"SOURCE_DBIP":        7,
+		"SOURCE_CLOUDFLARE":  8,
 	}
 )
 
@@ -1010,7 +1020,7 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\x14MATCH_LEVEL_DISTRICT\x10\x06\x12\x16\n" +
 	"\x12MATCH_LEVEL_STREET\x10\a\x12\x17\n" +
 	"\x13MATCH_LEVEL_ADDRESS\x10\b\x12\x13\n" +
-	"\x0fMATCH_LEVEL_POI\x10\t*\x97\x01\n" +
+	"\x0fMATCH_LEVEL_POI\x10\t*\xbf\x01\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSOURCE_PHOTON\x10\x01\x12\x11\n" +
@@ -1018,7 +1028,9 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\x0fSOURCE_OVERRIDE\x10\x03\x12\x13\n" +
 	"\x0fSOURCE_GEOLITE2\x10\x04\x12\x0f\n" +
 	"\vSOURCE_HERE\x10\x05\x12\x14\n" +
-	"\x10SOURCE_NOMINATIM\x10\x06*\xb0\x01\n" +
+	"\x10SOURCE_NOMINATIM\x10\x06\x12\x0f\n" +
+	"\vSOURCE_DBIP\x10\a\x12\x15\n" +
+	"\x11SOURCE_CLOUDFLARE\x10\b*\xb0\x01\n" +
 	"\n" +
 	"ServedFrom\x12\x1b\n" +
 	"\x17SERVED_FROM_UNSPECIFIED\x10\x00\x12\x12\n" +
