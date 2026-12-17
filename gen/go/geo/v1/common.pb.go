@@ -122,31 +122,49 @@ const (
 	// Cloudflare's visitor location headers (IpService.LookupMe through the
 	// edge): Cloudflare placed the visitor finer than a country.
 	Source_SOURCE_CLOUDFLARE Source = 8
+	// OpenAddresses (APL-794): an address point published by a county, city
+	// or state, placed on a street Photon found. Licences vary by source; the
+	// attribution names OpenAddresses and its contributors.
+	Source_SOURCE_OPENADDRESSES Source = 9
+	// US Census TIGER/Line address ranges (APL-794, public domain): a house
+	// number estimated along its block, on the right side of the street, when
+	// no address point has it. Good to the block, not the door.
+	Source_SOURCE_TIGER Source = 10
+	// Geo's US address index as a dataset (DatasetsService): TIGER's ranges
+	// and OpenAddresses' points built into one file. Results from it carry
+	// SOURCE_TIGER or SOURCE_OPENADDRESSES, never this.
+	Source_SOURCE_ADDRESSES Source = 11
 )
 
 // Enum value maps for Source.
 var (
 	Source_name = map[int32]string{
-		0: "SOURCE_UNSPECIFIED",
-		1: "SOURCE_PHOTON",
-		2: "SOURCE_PLACES",
-		3: "SOURCE_OVERRIDE",
-		4: "SOURCE_GEOLITE2",
-		5: "SOURCE_HERE",
-		6: "SOURCE_NOMINATIM",
-		7: "SOURCE_DBIP",
-		8: "SOURCE_CLOUDFLARE",
+		0:  "SOURCE_UNSPECIFIED",
+		1:  "SOURCE_PHOTON",
+		2:  "SOURCE_PLACES",
+		3:  "SOURCE_OVERRIDE",
+		4:  "SOURCE_GEOLITE2",
+		5:  "SOURCE_HERE",
+		6:  "SOURCE_NOMINATIM",
+		7:  "SOURCE_DBIP",
+		8:  "SOURCE_CLOUDFLARE",
+		9:  "SOURCE_OPENADDRESSES",
+		10: "SOURCE_TIGER",
+		11: "SOURCE_ADDRESSES",
 	}
 	Source_value = map[string]int32{
-		"SOURCE_UNSPECIFIED": 0,
-		"SOURCE_PHOTON":      1,
-		"SOURCE_PLACES":      2,
-		"SOURCE_OVERRIDE":    3,
-		"SOURCE_GEOLITE2":    4,
-		"SOURCE_HERE":        5,
-		"SOURCE_NOMINATIM":   6,
-		"SOURCE_DBIP":        7,
-		"SOURCE_CLOUDFLARE":  8,
+		"SOURCE_UNSPECIFIED":   0,
+		"SOURCE_PHOTON":        1,
+		"SOURCE_PLACES":        2,
+		"SOURCE_OVERRIDE":      3,
+		"SOURCE_GEOLITE2":      4,
+		"SOURCE_HERE":          5,
+		"SOURCE_NOMINATIM":     6,
+		"SOURCE_DBIP":          7,
+		"SOURCE_CLOUDFLARE":    8,
+		"SOURCE_OPENADDRESSES": 9,
+		"SOURCE_TIGER":         10,
+		"SOURCE_ADDRESSES":     11,
 	}
 )
 
@@ -794,8 +812,12 @@ type LookupInfo struct {
 	// Set when an override classified the query instead of placing it, e.g.
 	// "remote" for "Remote, US". No results come with a classification.
 	Classification string `protobuf:"bytes,3,opt,name=classification,proto3" json:"classification,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Set when the query started with a house number that no data has on the
+	// street(s) found (APL-794): the results stop at street level, so place a
+	// pin on the street, not at the door.
+	HouseNumberNotFound bool `protobuf:"varint,4,opt,name=house_number_not_found,json=houseNumberNotFound,proto3" json:"house_number_not_found,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *LookupInfo) Reset() {
@@ -847,6 +869,13 @@ func (x *LookupInfo) GetClassification() string {
 		return x.Classification
 	}
 	return ""
+}
+
+func (x *LookupInfo) GetHouseNumberNotFound() bool {
+	if x != nil {
+		return x.HouseNumberNotFound
+	}
+	return false
 }
 
 // Actor is who did something, as the audit log records it.
@@ -996,13 +1025,14 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\fdata_version\x18\b \x01(\tR\vdataVersion\x12 \n" +
 	"\vattribution\x18\t \x01(\tR\vattribution\x12\x0e\n" +
 	"\x02id\x18\n" +
-	" \x01(\tR\x02id\"\x98\x01\n" +
+	" \x01(\tR\x02id\"\xcd\x01\n" +
 	"\n" +
 	"LookupInfo\x123\n" +
 	"\vserved_from\x18\x01 \x01(\x0e2\x12.geo.v1.ServedFromR\n" +
 	"servedFrom\x12-\n" +
 	"\x04took\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x04took\x12&\n" +
-	"\x0eclassification\x18\x03 \x01(\tR\x0eclassification\">\n" +
+	"\x0eclassification\x18\x03 \x01(\tR\x0eclassification\x123\n" +
+	"\x16house_number_not_found\x18\x04 \x01(\bR\x13houseNumberNotFound\">\n" +
 	"\x05Actor\x12%\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x11.geo.v1.ActorKindR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\"g\n" +
@@ -1020,7 +1050,7 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\x14MATCH_LEVEL_DISTRICT\x10\x06\x12\x16\n" +
 	"\x12MATCH_LEVEL_STREET\x10\a\x12\x17\n" +
 	"\x13MATCH_LEVEL_ADDRESS\x10\b\x12\x13\n" +
-	"\x0fMATCH_LEVEL_POI\x10\t*\xbf\x01\n" +
+	"\x0fMATCH_LEVEL_POI\x10\t*\x81\x02\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSOURCE_PHOTON\x10\x01\x12\x11\n" +
@@ -1030,7 +1060,11 @@ const file_geo_v1_common_proto_rawDesc = "" +
 	"\vSOURCE_HERE\x10\x05\x12\x14\n" +
 	"\x10SOURCE_NOMINATIM\x10\x06\x12\x0f\n" +
 	"\vSOURCE_DBIP\x10\a\x12\x15\n" +
-	"\x11SOURCE_CLOUDFLARE\x10\b*\xb0\x01\n" +
+	"\x11SOURCE_CLOUDFLARE\x10\b\x12\x18\n" +
+	"\x14SOURCE_OPENADDRESSES\x10\t\x12\x10\n" +
+	"\fSOURCE_TIGER\x10\n" +
+	"\x12\x14\n" +
+	"\x10SOURCE_ADDRESSES\x10\v*\xb0\x01\n" +
 	"\n" +
 	"ServedFrom\x12\x1b\n" +
 	"\x17SERVED_FROM_UNSPECIFIED\x10\x00\x12\x12\n" +

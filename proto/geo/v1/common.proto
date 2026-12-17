@@ -111,6 +111,18 @@ enum Source {
   // Cloudflare's visitor location headers (IpService.LookupMe through the
   // edge): Cloudflare placed the visitor finer than a country.
   SOURCE_CLOUDFLARE = 8;
+  // OpenAddresses (APL-794): an address point published by a county, city
+  // or state, placed on a street Photon found. Licences vary by source; the
+  // attribution names OpenAddresses and its contributors.
+  SOURCE_OPENADDRESSES = 9;
+  // US Census TIGER/Line address ranges (APL-794, public domain): a house
+  // number estimated along its block, on the right side of the street, when
+  // no address point has it. Good to the block, not the door.
+  SOURCE_TIGER = 10;
+  // Geo's US address index as a dataset (DatasetsService): TIGER's ranges
+  // and OpenAddresses' points built into one file. Results from it carry
+  // SOURCE_TIGER or SOURCE_OPENADDRESSES, never this.
+  SOURCE_ADDRESSES = 11;
 }
 
 // ServedFrom is where geo-api found an answer: the lookup path's layers.
@@ -137,6 +149,10 @@ message LookupInfo {
   // Set when an override classified the query instead of placing it, e.g.
   // "remote" for "Remote, US". No results come with a classification.
   string classification = 3;
+  // Set when the query started with a house number that no data has on the
+  // street(s) found (APL-794): the results stop at street level, so place a
+  // pin on the street, not at the door.
+  bool house_number_not_found = 4;
 }
 
 // Endpoint is a lookup a key may call, as keys, limits and usage name it.
