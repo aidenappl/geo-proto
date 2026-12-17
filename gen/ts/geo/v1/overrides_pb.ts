@@ -2,8 +2,8 @@
 // @generated from file geo/v1/overrides.proto (package geo.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Actor, Place } from "./common_pb.js";
 import { file_geo_v1_common } from "./common_pb.js";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file geo/v1/overrides.proto.
  */
 export const file_geo_v1_overrides: GenFile = /*@__PURE__*/
-  fileDesc("ChZnZW8vdjEvb3ZlcnJpZGVzLnByb3RvEgZnZW8udjEirQIKCE92ZXJyaWRlEgoKAmlkGAEgASgJEg4KBmFwcF9pZBgCIAEoCRIOCgZvcmdfaWQYDCABKAkSDQoFcXVlcnkYAyABKAkSEQoJY291bnRyaWVzGAQgAygJEh4KBXBsYWNlGAogASgLMg0uZ2VvLnYxLlBsYWNlSAASGAoOY2xhc3NpZmljYXRpb24YCyABKAlIABIMCgRub3RlGAUgASgJEiEKCmNyZWF0ZWRfYnkYBiABKAsyDS5nZW8udjEuQWN0b3ISLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCAoGYW5zd2VyIjsKFUNyZWF0ZU92ZXJyaWRlUmVxdWVzdBIiCghvdmVycmlkZRgBIAEoCzIQLmdlby52MS5PdmVycmlkZSI8ChZDcmVhdGVPdmVycmlkZVJlc3BvbnNlEiIKCG92ZXJyaWRlGAEgASgLMhAuZ2VvLnYxLk92ZXJyaWRlImYKFExpc3RPdmVycmlkZXNSZXF1ZXN0EgsKA2FwcBgBIAEoCRILCgNvcmcYBSABKAkSDQoFcXVlcnkYAiABKAkSEQoJcGFnZV9zaXplGAMgASgFEhIKCnBhZ2VfdG9rZW4YBCABKAkiVQoVTGlzdE92ZXJyaWRlc1Jlc3BvbnNlEiMKCW92ZXJyaWRlcxgBIAMoCzIQLmdlby52MS5PdmVycmlkZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkijAEKFVVwZGF0ZU92ZXJyaWRlUmVxdWVzdBITCgtvdmVycmlkZV9pZBgBIAEoCRIeCgVwbGFjZRgKIAEoCzINLmdlby52MS5QbGFjZUgAEhgKDmNsYXNzaWZpY2F0aW9uGAsgASgJSAASEQoEbm90ZRgCIAEoCUgBiAEBQggKBmFuc3dlckIHCgVfbm90ZSI8ChZVcGRhdGVPdmVycmlkZVJlc3BvbnNlEiIKCG92ZXJyaWRlGAEgASgLMhAuZ2VvLnYxLk92ZXJyaWRlIiwKFURlbGV0ZU92ZXJyaWRlUmVxdWVzdBITCgtvdmVycmlkZV9pZBgBIAEoCSIYChZEZWxldGVPdmVycmlkZVJlc3BvbnNlMtMCChBPdmVycmlkZXNTZXJ2aWNlEk8KDkNyZWF0ZU92ZXJyaWRlEh0uZ2VvLnYxLkNyZWF0ZU92ZXJyaWRlUmVxdWVzdBoeLmdlby52MS5DcmVhdGVPdmVycmlkZVJlc3BvbnNlEkwKDUxpc3RPdmVycmlkZXMSHC5nZW8udjEuTGlzdE92ZXJyaWRlc1JlcXVlc3QaHS5nZW8udjEuTGlzdE92ZXJyaWRlc1Jlc3BvbnNlEk8KDlVwZGF0ZU92ZXJyaWRlEh0uZ2VvLnYxLlVwZGF0ZU92ZXJyaWRlUmVxdWVzdBoeLmdlby52MS5VcGRhdGVPdmVycmlkZVJlc3BvbnNlEk8KDkRlbGV0ZU92ZXJyaWRlEh0uZ2VvLnYxLkRlbGV0ZU92ZXJyaWRlUmVxdWVzdBoeLmdlby52MS5EZWxldGVPdmVycmlkZVJlc3BvbnNlQokBCgpjb20uZ2VvLnYxQg5PdmVycmlkZXNQcm90b1ABWjJnaXRodWIuY29tL2FpZGVuYXBwbC9nZW8tcHJvdG8vZ2VuL2dvL2dlby92MTtnZW92MaICA0dYWKoCBkdlby5WMcoCBkdlb1xWMeICEkdlb1xWMVxHUEJNZXRhZGF0YeoCB0dlbzo6VjFiBnByb3RvMw", [file_geo_v1_common, file_google_protobuf_timestamp]);
+  fileDesc("ChZnZW8vdjEvb3ZlcnJpZGVzLnByb3RvEgZnZW8udjEirQIKCE92ZXJyaWRlEgoKAmlkGAEgASgJEg4KBmFwcF9pZBgCIAEoCRIOCgZvcmdfaWQYDCABKAkSDQoFcXVlcnkYAyABKAkSEQoJY291bnRyaWVzGAQgAygJEh4KBXBsYWNlGAogASgLMg0uZ2VvLnYxLlBsYWNlSAASGAoOY2xhc3NpZmljYXRpb24YCyABKAlIABIMCgRub3RlGAUgASgJEiEKCmNyZWF0ZWRfYnkYBiABKAsyDS5nZW8udjEuQWN0b3ISLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCAoGYW5zd2VyIjsKFUNyZWF0ZU92ZXJyaWRlUmVxdWVzdBIiCghvdmVycmlkZRgBIAEoCzIQLmdlby52MS5PdmVycmlkZSI8ChZDcmVhdGVPdmVycmlkZVJlc3BvbnNlEiIKCG92ZXJyaWRlGAEgASgLMhAuZ2VvLnYxLk92ZXJyaWRlIo0BChRMaXN0T3ZlcnJpZGVzUmVxdWVzdBILCgNhcHAYASABKAkSCwoDb3JnGAUgASgJEg0KBXF1ZXJ5GAIgASgJEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJEiUKBnNjb3BlcxgGIAMoDjIVLmdlby52MS5PdmVycmlkZVNjb3BlIlUKFUxpc3RPdmVycmlkZXNSZXNwb25zZRIjCglvdmVycmlkZXMYASADKAsyEC5nZW8udjEuT3ZlcnJpZGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIowBChVVcGRhdGVPdmVycmlkZVJlcXVlc3QSEwoLb3ZlcnJpZGVfaWQYASABKAkSHgoFcGxhY2UYCiABKAsyDS5nZW8udjEuUGxhY2VIABIYCg5jbGFzc2lmaWNhdGlvbhgLIAEoCUgAEhEKBG5vdGUYAiABKAlIAYgBAUIICgZhbnN3ZXJCBwoFX25vdGUiPAoWVXBkYXRlT3ZlcnJpZGVSZXNwb25zZRIiCghvdmVycmlkZRgBIAEoCzIQLmdlby52MS5PdmVycmlkZSIsChVEZWxldGVPdmVycmlkZVJlcXVlc3QSEwoLb3ZlcnJpZGVfaWQYASABKAkiGAoWRGVsZXRlT3ZlcnJpZGVSZXNwb25zZSp6Cg1PdmVycmlkZVNjb3BlEh4KGk9WRVJSSURFX1NDT1BFX1VOU1BFQ0lGSUVEEAASFgoST1ZFUlJJREVfU0NPUEVfQVBQEAESFgoST1ZFUlJJREVfU0NPUEVfT1JHEAISGQoVT1ZFUlJJREVfU0NPUEVfR0xPQkFMEAMy0wIKEE92ZXJyaWRlc1NlcnZpY2USTwoOQ3JlYXRlT3ZlcnJpZGUSHS5nZW8udjEuQ3JlYXRlT3ZlcnJpZGVSZXF1ZXN0Gh4uZ2VvLnYxLkNyZWF0ZU92ZXJyaWRlUmVzcG9uc2USTAoNTGlzdE92ZXJyaWRlcxIcLmdlby52MS5MaXN0T3ZlcnJpZGVzUmVxdWVzdBodLmdlby52MS5MaXN0T3ZlcnJpZGVzUmVzcG9uc2USTwoOVXBkYXRlT3ZlcnJpZGUSHS5nZW8udjEuVXBkYXRlT3ZlcnJpZGVSZXF1ZXN0Gh4uZ2VvLnYxLlVwZGF0ZU92ZXJyaWRlUmVzcG9uc2USTwoORGVsZXRlT3ZlcnJpZGUSHS5nZW8udjEuRGVsZXRlT3ZlcnJpZGVSZXF1ZXN0Gh4uZ2VvLnYxLkRlbGV0ZU92ZXJyaWRlUmVzcG9uc2VCiQEKCmNvbS5nZW8udjFCDk92ZXJyaWRlc1Byb3RvUAFaMmdpdGh1Yi5jb20vYWlkZW5hcHBsL2dlby1wcm90by9nZW4vZ28vZ2VvL3YxO2dlb3YxogIDR1hYqgIGR2VvLlYxygIGR2VvXFYx4gISR2VvXFYxXEdQQk1ldGFkYXRh6gIHR2VvOjpWMWIGcHJvdG8z", [file_geo_v1_common, file_google_protobuf_timestamp]);
 
 /**
  * Override is a fixed answer to one query. Exactly one answer is set.
@@ -159,7 +159,8 @@ export type ListOverridesRequest = Message<"geo.v1.ListOverridesRequest"> & {
   app: string;
 
   /**
-   * The org's id or slug, to list its org-wide overrides (app empty).
+   * The org's id or slug: its org-wide overrides, every app-level override
+   * in it, and (for platform callers only) the global ones (app empty).
    *
    * @generated from field: string org = 5;
    */
@@ -181,6 +182,14 @@ export type ListOverridesRequest = Message<"geo.v1.ListOverridesRequest"> & {
    * @generated from field: string page_token = 4;
    */
   pageToken: string;
+
+  /**
+   * Only overrides of these scopes; empty means every scope. A scope the
+   * caller may not list (global, unless a platform caller) lists nothing.
+   *
+   * @generated from field: repeated geo.v1.OverrideScope scopes = 6;
+   */
+  scopes: OverrideScope[];
 };
 
 /**
@@ -303,6 +312,45 @@ export type DeleteOverrideResponse = Message<"geo.v1.DeleteOverrideResponse"> & 
  */
 export const DeleteOverrideResponseSchema: GenMessage<DeleteOverrideResponse> = /*@__PURE__*/
   messageDesc(file_geo_v1_overrides, 8);
+
+/**
+ * OverrideScope is what an override applies to.
+ *
+ * @generated from enum geo.v1.OverrideScope
+ */
+export enum OverrideScope {
+  /**
+   * @generated from enum value: OVERRIDE_SCOPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * One app (Override.app_id).
+   *
+   * @generated from enum value: OVERRIDE_SCOPE_APP = 1;
+   */
+  APP = 1,
+
+  /**
+   * Every app in one org (Override.org_id).
+   *
+   * @generated from enum value: OVERRIDE_SCOPE_ORG = 2;
+   */
+  ORG = 2,
+
+  /**
+   * Every org (neither id set).
+   *
+   * @generated from enum value: OVERRIDE_SCOPE_GLOBAL = 3;
+   */
+  GLOBAL = 3,
+}
+
+/**
+ * Describes the enum geo.v1.OverrideScope.
+ */
+export const OverrideScopeSchema: GenEnum<OverrideScope> = /*@__PURE__*/
+  enumDesc(file_geo_v1_overrides, 0);
 
 /**
  * OverridesService manages hand-made answers that win over every engine and

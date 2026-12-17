@@ -62,12 +62,27 @@ message ListOverridesRequest {
   // The app's id; empty lists the org's overrides when org is set, else the
   // global ones.
   string app = 1;
-  // The org's id or slug, to list its org-wide overrides (app empty).
+  // The org's id or slug: its org-wide overrides, every app-level override
+  // in it, and (for platform callers only) the global ones (app empty).
   string org = 5;
   // A substring of the query.
   string query = 2;
   int32 page_size = 3;
   string page_token = 4;
+  // Only overrides of these scopes; empty means every scope. A scope the
+  // caller may not list (global, unless a platform caller) lists nothing.
+  repeated OverrideScope scopes = 6;
+}
+
+// OverrideScope is what an override applies to.
+enum OverrideScope {
+  OVERRIDE_SCOPE_UNSPECIFIED = 0;
+  // One app (Override.app_id).
+  OVERRIDE_SCOPE_APP = 1;
+  // Every app in one org (Override.org_id).
+  OVERRIDE_SCOPE_ORG = 2;
+  // Every org (neither id set).
+  OVERRIDE_SCOPE_GLOBAL = 3;
 }
 
 message ListOverridesResponse {
