@@ -22,6 +22,62 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// OverrideScope is what an override applies to.
+type OverrideScope int32
+
+const (
+	OverrideScope_OVERRIDE_SCOPE_UNSPECIFIED OverrideScope = 0
+	// One app (Override.app_id).
+	OverrideScope_OVERRIDE_SCOPE_APP OverrideScope = 1
+	// Every app in one org (Override.org_id).
+	OverrideScope_OVERRIDE_SCOPE_ORG OverrideScope = 2
+	// Every org (neither id set).
+	OverrideScope_OVERRIDE_SCOPE_GLOBAL OverrideScope = 3
+)
+
+// Enum value maps for OverrideScope.
+var (
+	OverrideScope_name = map[int32]string{
+		0: "OVERRIDE_SCOPE_UNSPECIFIED",
+		1: "OVERRIDE_SCOPE_APP",
+		2: "OVERRIDE_SCOPE_ORG",
+		3: "OVERRIDE_SCOPE_GLOBAL",
+	}
+	OverrideScope_value = map[string]int32{
+		"OVERRIDE_SCOPE_UNSPECIFIED": 0,
+		"OVERRIDE_SCOPE_APP":         1,
+		"OVERRIDE_SCOPE_ORG":         2,
+		"OVERRIDE_SCOPE_GLOBAL":      3,
+	}
+)
+
+func (x OverrideScope) Enum() *OverrideScope {
+	p := new(OverrideScope)
+	*p = x
+	return p
+}
+
+func (x OverrideScope) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OverrideScope) Descriptor() protoreflect.EnumDescriptor {
+	return file_geo_v1_overrides_proto_enumTypes[0].Descriptor()
+}
+
+func (OverrideScope) Type() protoreflect.EnumType {
+	return &file_geo_v1_overrides_proto_enumTypes[0]
+}
+
+func (x OverrideScope) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OverrideScope.Descriptor instead.
+func (OverrideScope) EnumDescriptor() ([]byte, []int) {
+	return file_geo_v1_overrides_proto_rawDescGZIP(), []int{0}
+}
+
 // Override is a fixed answer to one query. Exactly one answer is set.
 type Override struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -282,12 +338,16 @@ type ListOverridesRequest struct {
 	// The app's id; empty lists the org's overrides when org is set, else the
 	// global ones.
 	App string `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
-	// The org's id or slug, to list its org-wide overrides (app empty).
+	// The org's id or slug: its org-wide overrides, every app-level override
+	// in it, and (for platform callers only) the global ones (app empty).
 	Org string `protobuf:"bytes,5,opt,name=org,proto3" json:"org,omitempty"`
 	// A substring of the query.
-	Query         string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
-	PageSize      int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Query     string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
+	PageSize  int32  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Only overrides of these scopes; empty means every scope. A scope the
+	// caller may not list (global, unless a platform caller) lists nothing.
+	Scopes        []OverrideScope `protobuf:"varint,6,rep,packed,name=scopes,proto3,enum=geo.v1.OverrideScope" json:"scopes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -355,6 +415,13 @@ func (x *ListOverridesRequest) GetPageToken() string {
 		return x.PageToken
 	}
 	return ""
+}
+
+func (x *ListOverridesRequest) GetScopes() []OverrideScope {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
 }
 
 type ListOverridesResponse struct {
@@ -660,14 +727,15 @@ const file_geo_v1_overrides_proto_rawDesc = "" +
 	"\x15CreateOverrideRequest\x12,\n" +
 	"\boverride\x18\x01 \x01(\v2\x10.geo.v1.OverrideR\boverride\"F\n" +
 	"\x16CreateOverrideResponse\x12,\n" +
-	"\boverride\x18\x01 \x01(\v2\x10.geo.v1.OverrideR\boverride\"\x8c\x01\n" +
+	"\boverride\x18\x01 \x01(\v2\x10.geo.v1.OverrideR\boverride\"\xbb\x01\n" +
 	"\x14ListOverridesRequest\x12\x10\n" +
 	"\x03app\x18\x01 \x01(\tR\x03app\x12\x10\n" +
 	"\x03org\x18\x05 \x01(\tR\x03org\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageToken\"o\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12-\n" +
+	"\x06scopes\x18\x06 \x03(\x0e2\x15.geo.v1.OverrideScopeR\x06scopes\"o\n" +
 	"\x15ListOverridesResponse\x12.\n" +
 	"\toverrides\x18\x01 \x03(\v2\x10.geo.v1.OverrideR\toverrides\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb5\x01\n" +
@@ -685,7 +753,12 @@ const file_geo_v1_overrides_proto_rawDesc = "" +
 	"\x15DeleteOverrideRequest\x12\x1f\n" +
 	"\voverride_id\x18\x01 \x01(\tR\n" +
 	"overrideId\"\x18\n" +
-	"\x16DeleteOverrideResponse2\xd3\x02\n" +
+	"\x16DeleteOverrideResponse*z\n" +
+	"\rOverrideScope\x12\x1e\n" +
+	"\x1aOVERRIDE_SCOPE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12OVERRIDE_SCOPE_APP\x10\x01\x12\x16\n" +
+	"\x12OVERRIDE_SCOPE_ORG\x10\x02\x12\x19\n" +
+	"\x15OVERRIDE_SCOPE_GLOBAL\x10\x032\xd3\x02\n" +
 	"\x10OverridesService\x12O\n" +
 	"\x0eCreateOverride\x12\x1d.geo.v1.CreateOverrideRequest\x1a\x1e.geo.v1.CreateOverrideResponse\x12L\n" +
 	"\rListOverrides\x12\x1c.geo.v1.ListOverridesRequest\x1a\x1d.geo.v1.ListOverridesResponse\x12O\n" +
@@ -706,44 +779,47 @@ func file_geo_v1_overrides_proto_rawDescGZIP() []byte {
 	return file_geo_v1_overrides_proto_rawDescData
 }
 
+var file_geo_v1_overrides_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_geo_v1_overrides_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_geo_v1_overrides_proto_goTypes = []any{
-	(*Override)(nil),               // 0: geo.v1.Override
-	(*CreateOverrideRequest)(nil),  // 1: geo.v1.CreateOverrideRequest
-	(*CreateOverrideResponse)(nil), // 2: geo.v1.CreateOverrideResponse
-	(*ListOverridesRequest)(nil),   // 3: geo.v1.ListOverridesRequest
-	(*ListOverridesResponse)(nil),  // 4: geo.v1.ListOverridesResponse
-	(*UpdateOverrideRequest)(nil),  // 5: geo.v1.UpdateOverrideRequest
-	(*UpdateOverrideResponse)(nil), // 6: geo.v1.UpdateOverrideResponse
-	(*DeleteOverrideRequest)(nil),  // 7: geo.v1.DeleteOverrideRequest
-	(*DeleteOverrideResponse)(nil), // 8: geo.v1.DeleteOverrideResponse
-	(*Place)(nil),                  // 9: geo.v1.Place
-	(*Actor)(nil),                  // 10: geo.v1.Actor
-	(*timestamppb.Timestamp)(nil),  // 11: google.protobuf.Timestamp
+	(OverrideScope)(0),             // 0: geo.v1.OverrideScope
+	(*Override)(nil),               // 1: geo.v1.Override
+	(*CreateOverrideRequest)(nil),  // 2: geo.v1.CreateOverrideRequest
+	(*CreateOverrideResponse)(nil), // 3: geo.v1.CreateOverrideResponse
+	(*ListOverridesRequest)(nil),   // 4: geo.v1.ListOverridesRequest
+	(*ListOverridesResponse)(nil),  // 5: geo.v1.ListOverridesResponse
+	(*UpdateOverrideRequest)(nil),  // 6: geo.v1.UpdateOverrideRequest
+	(*UpdateOverrideResponse)(nil), // 7: geo.v1.UpdateOverrideResponse
+	(*DeleteOverrideRequest)(nil),  // 8: geo.v1.DeleteOverrideRequest
+	(*DeleteOverrideResponse)(nil), // 9: geo.v1.DeleteOverrideResponse
+	(*Place)(nil),                  // 10: geo.v1.Place
+	(*Actor)(nil),                  // 11: geo.v1.Actor
+	(*timestamppb.Timestamp)(nil),  // 12: google.protobuf.Timestamp
 }
 var file_geo_v1_overrides_proto_depIdxs = []int32{
-	9,  // 0: geo.v1.Override.place:type_name -> geo.v1.Place
-	10, // 1: geo.v1.Override.created_by:type_name -> geo.v1.Actor
-	11, // 2: geo.v1.Override.created_at:type_name -> google.protobuf.Timestamp
-	11, // 3: geo.v1.Override.updated_at:type_name -> google.protobuf.Timestamp
-	0,  // 4: geo.v1.CreateOverrideRequest.override:type_name -> geo.v1.Override
-	0,  // 5: geo.v1.CreateOverrideResponse.override:type_name -> geo.v1.Override
-	0,  // 6: geo.v1.ListOverridesResponse.overrides:type_name -> geo.v1.Override
-	9,  // 7: geo.v1.UpdateOverrideRequest.place:type_name -> geo.v1.Place
-	0,  // 8: geo.v1.UpdateOverrideResponse.override:type_name -> geo.v1.Override
-	1,  // 9: geo.v1.OverridesService.CreateOverride:input_type -> geo.v1.CreateOverrideRequest
-	3,  // 10: geo.v1.OverridesService.ListOverrides:input_type -> geo.v1.ListOverridesRequest
-	5,  // 11: geo.v1.OverridesService.UpdateOverride:input_type -> geo.v1.UpdateOverrideRequest
-	7,  // 12: geo.v1.OverridesService.DeleteOverride:input_type -> geo.v1.DeleteOverrideRequest
-	2,  // 13: geo.v1.OverridesService.CreateOverride:output_type -> geo.v1.CreateOverrideResponse
-	4,  // 14: geo.v1.OverridesService.ListOverrides:output_type -> geo.v1.ListOverridesResponse
-	6,  // 15: geo.v1.OverridesService.UpdateOverride:output_type -> geo.v1.UpdateOverrideResponse
-	8,  // 16: geo.v1.OverridesService.DeleteOverride:output_type -> geo.v1.DeleteOverrideResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	10, // 0: geo.v1.Override.place:type_name -> geo.v1.Place
+	11, // 1: geo.v1.Override.created_by:type_name -> geo.v1.Actor
+	12, // 2: geo.v1.Override.created_at:type_name -> google.protobuf.Timestamp
+	12, // 3: geo.v1.Override.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 4: geo.v1.CreateOverrideRequest.override:type_name -> geo.v1.Override
+	1,  // 5: geo.v1.CreateOverrideResponse.override:type_name -> geo.v1.Override
+	0,  // 6: geo.v1.ListOverridesRequest.scopes:type_name -> geo.v1.OverrideScope
+	1,  // 7: geo.v1.ListOverridesResponse.overrides:type_name -> geo.v1.Override
+	10, // 8: geo.v1.UpdateOverrideRequest.place:type_name -> geo.v1.Place
+	1,  // 9: geo.v1.UpdateOverrideResponse.override:type_name -> geo.v1.Override
+	2,  // 10: geo.v1.OverridesService.CreateOverride:input_type -> geo.v1.CreateOverrideRequest
+	4,  // 11: geo.v1.OverridesService.ListOverrides:input_type -> geo.v1.ListOverridesRequest
+	6,  // 12: geo.v1.OverridesService.UpdateOverride:input_type -> geo.v1.UpdateOverrideRequest
+	8,  // 13: geo.v1.OverridesService.DeleteOverride:input_type -> geo.v1.DeleteOverrideRequest
+	3,  // 14: geo.v1.OverridesService.CreateOverride:output_type -> geo.v1.CreateOverrideResponse
+	5,  // 15: geo.v1.OverridesService.ListOverrides:output_type -> geo.v1.ListOverridesResponse
+	7,  // 16: geo.v1.OverridesService.UpdateOverride:output_type -> geo.v1.UpdateOverrideResponse
+	9,  // 17: geo.v1.OverridesService.DeleteOverride:output_type -> geo.v1.DeleteOverrideResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_geo_v1_overrides_proto_init() }
@@ -765,13 +841,14 @@ func file_geo_v1_overrides_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_geo_v1_overrides_proto_rawDesc), len(file_geo_v1_overrides_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_geo_v1_overrides_proto_goTypes,
 		DependencyIndexes: file_geo_v1_overrides_proto_depIdxs,
+		EnumInfos:         file_geo_v1_overrides_proto_enumTypes,
 		MessageInfos:      file_geo_v1_overrides_proto_msgTypes,
 	}.Build()
 	File_geo_v1_overrides_proto = out.File
